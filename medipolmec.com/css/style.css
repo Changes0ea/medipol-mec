@@ -314,8 +314,9 @@ input, select, textarea { font: inherit; color: inherit; }
   color: #fff;
   flex: 0 0 auto;
 }
+.sdg-card > div { min-width: 0; }
 .sdg-card b { display: block; font-size: 0.82rem; font-weight: 600; color: var(--silver); }
-.sdg-card span { display: block; font-size: 0.64rem; color: var(--muted-2); letter-spacing: 0.04em; }
+.sdg-card > div > span { display: block; font-size: 0.64rem; color: var(--muted-2); letter-spacing: 0.04em; }
 
 /* 07 · Header
    ========================================================================== */
@@ -1069,7 +1070,7 @@ input, select, textarea { font: inherit; color: inherit; }
 .private-perks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 22px; }
 .private-perk {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 9px;
   padding: 11px 12px;
   border: 1px solid var(--line);
@@ -1078,7 +1079,11 @@ input, select, textarea { font: inherit; color: inherit; }
   font-size: 0.72rem;
   color: var(--silver-2);
 }
-.private-perk .icon { width: 14px; height: 14px; color: var(--gold); flex: 0 0 auto; }
+.private-perk .icon { width: 14px; height: 14px; color: var(--gold); flex: 0 0 auto; margin-top: 2px; }
+.private-perk > div { min-width: 0; }
+.private-perk b { display: block; font-size: 0.76rem; font-weight: 600; color: var(--silver); line-height: 1.35; }
+.private-perk span { display: block; margin-top: 3px; font-size: 0.66rem; line-height: 1.5; color: var(--muted-2); }
+.private-perk { align-items: flex-start; }
 .private-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 24px; }
 .private-actions small { font-size: 0.64rem; color: var(--muted-2); }
 
@@ -1528,6 +1533,7 @@ a.game-card:hover { border-color: var(--line-gold); transform: translateY(-3px);
 .scanner-idle { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; }
 .scanner-idle .icon { width: 34px; height: 34px; color: var(--muted-2); margin: 0 auto 10px; }
 .scanner-idle p { font-size: 0.72rem; color: var(--muted-2); line-height: 1.6; }
+.manual-panel { margin-bottom: 12px; }
 .scanner-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
 .scan-result {

@@ -20,6 +20,7 @@ export type RootStackParamList = {
   Private: undefined;
   PrivateApply: undefined;
   Saved: undefined;
+  Scanner: undefined;
   Auth: { redirect?: "apply"; slug?: string } | undefined;
 };
 

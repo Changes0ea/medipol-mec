@@ -4,7 +4,7 @@ import { EVENTS } from "../data";
 import { KEYS, loadJSON, saveJSON } from "../lib/storage";
 import { makeCode, parseDate } from "../lib/format";
 
-export type Role = "MEMBER" | "VIP" | "BOARD";
+export type Role = "MEMBER" | "VIP" | "CREW" | "BOARD";
 
 export type User = {
   name: string;
@@ -50,6 +50,7 @@ type AppState = {
   cancelApplication: (code: string) => void;
   submitPrivate: (input: { name: string; email: string; motivation: string }) => PrivateApplication;
   upgradeToVip: () => void;
+  setDemoRole: (role: Role) => void;
   toggleSave: (slug: string) => void;
   isSaved: (slug: string) => boolean;
   recordScore: (gameId: string, score: number) => void;
@@ -165,6 +166,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const setDemoRole = useCallback((role: Role) => {
+    setUser((prev) => {
+      if (!prev) return prev;
+      const next: User = { ...prev, role };
+      void saveJSON(KEYS.user, next);
+      return next;
+    });
+  }, []);
+
   const toggleSave = useCallback((slug: string) => {
     setSavedPosts((prev) => {
       const next = prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug];
@@ -195,6 +205,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       cancelApplication,
       submitPrivate,
       upgradeToVip,
+      setDemoRole,
       toggleSave,
       isSaved: (slug: string) => savedPosts.includes(slug),
       recordScore,
@@ -214,6 +225,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       cancelApplication,
       submitPrivate,
       upgradeToVip,
+      setDemoRole,
       toggleSave,
       recordScore,
     ]

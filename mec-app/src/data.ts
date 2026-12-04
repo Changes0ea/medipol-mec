@@ -80,8 +80,8 @@ export const EVENTS: MecEvent[] = [
     description:
       "Havacılıktan e-ticarete, perakendeden hızlı tüketime uzanan beş C-level yönetici; marka kurma, finansal dönüşüm ve büyüme stratejilerini öğrencilerle paylaştı. 50'den fazla marka stant açtı.",
     speakers: ["THY", "PIN Drinks", "Boyner", "Doğanay", "HepsiJET"],
-    seats: 600,
-    filled: 600,
+    seats: 800,
+    filled: 800,
     price: "Ücretsiz",
     featured: true,
     cover: IMG.brand01,
@@ -137,24 +137,6 @@ export const EVENTS: MecEvent[] = [
     filled: 61,
     price: "Ücretsiz",
     cover: IMG.brandHero,
-  },
-  {
-    id: "evt-005",
-    slug: "private-founder-dinner",
-    title: "MEC Private · Founder Dinner",
-    category: "Private",
-    date: "2027-01-22T19:30:00+03:00",
-    endDate: "2027-01-22T22:30:00+03:00",
-    location: "Konum onay sonrası paylaşılır",
-    city: "İstanbul",
-    description:
-      "12 kişilik kapalı masa. Erken aşama kurucular, aile şirketi temsilcileri ve yatırımcılarla yemek eşliğinde yapılandırılmış networking. Yalnızca MEC Private üyelerine açıktır.",
-    speakers: ["MEC Private Circle"],
-    seats: 12,
-    filled: 9,
-    price: "Private",
-    private: true,
-    cover: IMG.privateStory,
   },
   {
     id: "evt-006",
@@ -304,16 +286,16 @@ export const POSTS: MecPost[] = [
 ];
 
 export const GAMES: MecGame[] = [
-  { id: "g01", name: "MEC Run", genre: "Sonsuz koşu", desc: "Kampüste engelleri aş, ipucu topla.", playable: false, accent: "#2F6BFF", minutes: 3 },
-  { id: "g02", name: "Pitch Match", genre: "Hafıza", desc: "Yatırımcı–girişimci eşlerini eşleştir.", playable: true, accent: "#7FB4FF", minutes: 4 },
-  { id: "g03", name: "Bütçe Ustası", genre: "Strateji", desc: "Kısıtlı bütçeyle ayı kapat.", playable: false, accent: "#46E0A8", minutes: 5 },
-  { id: "g04", name: "Unicorn Merge", genre: "Bulmaca", desc: "Aynı fikirleri birleştir, unicorn yap.", playable: false, accent: "#8E7BFF", minutes: 4 },
-  { id: "g05", name: "Kule Kur", genre: "Fizik", desc: "Dengeli bir ekip kulesi inşa et.", playable: false, accent: "#5AC8FA", minutes: 3 },
-  { id: "g06", name: "Fikir Labirenti", genre: "Labirent", desc: "Doğru sorularla çıkışı bul.", playable: false, accent: "#FFB35C", minutes: 4 },
-  { id: "g07", name: "404 Refleks", genre: "Refleks", desc: "Bozulan sunucuyu zamanında düzelt.", playable: true, accent: "#FF6B81", minutes: 2 },
-  { id: "g08", name: "Kelime Borsası", genre: "Kelime", desc: "Harflerle en değerli terimi üret.", playable: false, accent: "#C8A2FF", minutes: 4 },
-  { id: "g09", name: "Kargo Kaçış", genre: "Aksiyon", desc: "Paketleri süre dolmadan teslim et.", playable: false, accent: "#FFD166", minutes: 3 },
-  { id: "g10", name: "Founder Quiz", genre: "Bilgi", desc: "Girişimcilik tarihinden 60 soru.", playable: true, accent: "#46E0A8", minutes: 5 },
+  { id: "oyun1", name: "Refleks Terminali", genre: "Refleks", desc: "Bozulan sunucuyu süre dolmadan düzelt.", playable: true, accent: "#2F6BFF", minutes: 1 },
+  { id: "oyun2", name: "Pitch Match", genre: "Hafıza", desc: "Yatırımcı–girişimci eşlerini bul.", playable: true, accent: "#7FB4FF", minutes: 2 },
+  { id: "oyun3", name: "Founder Quiz", genre: "Bilgi", desc: "Girişimcilik ve liderlik soruları.", playable: true, accent: "#46E0A8", minutes: 3 },
+  { id: "oyun4", name: "Bütçe Ustası", genre: "Matematik", desc: "Kısıtlı bütçeyle doğru kararı ver.", playable: true, accent: "#C8A2FF", minutes: 1 },
+  { id: "oyun5", name: "Kampüs Whack", genre: "Refleks", desc: "Doğru hedefe zamanında dokun.", playable: true, accent: "#FFB35C", minutes: 1 },
+  { id: "oyun6", name: "Kargo Kaçış", genre: "Aksiyon", desc: "Düşen paketleri kaçırmadan yakala.", playable: true, accent: "#5AC8FA", minutes: 2 },
+  { id: "oyun7", name: "Simon MEC", genre: "Dizi", desc: "Renk dizisini hatırla ve tekrarla.", playable: true, accent: "#FF6B81", minutes: 2 },
+  { id: "oyun8", name: "Kelime Borsası", genre: "Kelime", desc: "Karışık harflerden terimi çöz.", playable: true, accent: "#B9D4FF", minutes: 2 },
+  { id: "oyun9", name: "Kule Kur", genre: "Zamanlama", desc: "Dengeli bir ekip kulesi inşa et.", playable: true, accent: "#8E7BFF", minutes: 2 },
+  { id: "oyun10", name: "MEC Snake", genre: "Klasik", desc: "Bilgi paketlerini topla, duvara çarpma.", playable: true, accent: "#46E0A8", minutes: 3 },
 ];
 
 export const PARTNERS = [

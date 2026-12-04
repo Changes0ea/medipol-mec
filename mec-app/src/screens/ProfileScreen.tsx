@@ -12,6 +12,7 @@ import type { TabScreenProps } from "../navigation/types";
 const ROLE_LABEL: Record<string, string> = {
   MEMBER: "Standart Üye",
   VIP: "MEC Private",
+  CREW: "İcra Ekibi",
   BOARD: "Yönetim Kurulu",
 };
 
@@ -24,6 +25,7 @@ export default function ProfileScreen({ navigation }: TabScreenProps<"Profile">)
     scores,
     signOut,
     upgradeToVip,
+    setDemoRole,
   } = useApp();
   const [notifications, setNotifications] = useState(true);
 
@@ -213,6 +215,25 @@ export default function ProfileScreen({ navigation }: TabScreenProps<"Profile">)
         )}
       </Card>
 
+      {/* demo rol değiştirici */}
+      <Text style={[type.eyebrow, { marginTop: space.xl }]}>Demo rol</Text>
+      <Card style={{ marginTop: 10 }}>
+        <Text style={[type.tiny, { marginBottom: 8 }]}>
+          Prototipte rolleri denemek için kullan. Üretimde roller sunucudan gelir.
+        </Text>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 7 }}>
+          {(["MEMBER", "VIP", "CREW", "BOARD"] as const).map((r) => (
+            <Button
+              key={r}
+              label={ROLE_LABEL[r]}
+              size="sm"
+              variant={user.role === r ? "primary" : "ghost"}
+              onPress={() => setDemoRole(r)}
+            />
+          ))}
+        </View>
+      </Card>
+
       {/* ayarlar */}
       <Text style={[type.eyebrow, { marginTop: space.xl }]}>Tercihler</Text>
       <Card style={{ marginTop: 10, gap: 14 }}>
@@ -240,6 +261,30 @@ export default function ProfileScreen({ navigation }: TabScreenProps<"Profile">)
           <Icon name="chevron" size={15} color={colors.muted2} />
         </View>
       </Card>
+
+      {user.role === "BOARD" || user.role === "CREW" ? (
+        <>
+          <Text style={[type.eyebrow, { marginTop: space.xl }]}>Ekip araçları</Text>
+          <Card style={{ marginTop: 10 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <Icon name="qr" size={18} color={colors.blueSoft} />
+              <View style={{ flex: 1 }}>
+                <Text style={[type.h4, { fontSize: 14 }]}>QR bilet doğrulama</Text>
+                <Text style={[type.tiny, { marginTop: 2 }]}>
+                  Kamera ile okut veya kodu elle gir. Yalnızca mobilde.
+                </Text>
+              </View>
+            </View>
+            <Button
+              label="Tarayıcıyı aç"
+              size="sm"
+              icon="camera"
+              style={{ marginTop: 10 }}
+              onPress={() => navigation.navigate("Scanner")}
+            />
+          </Card>
+        </>
+      ) : null}
 
       <Button
         label="Çıkış yap"

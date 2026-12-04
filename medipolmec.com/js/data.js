@@ -48,8 +48,8 @@ window.MEC_DATA = (function () {
       status: "past",
       location: "Güney Kampüs · 2. Kat Konferans Salonu",
       city: "Beykoz, İstanbul",
-      social: { platform: "instagram", url: "https://www.instagram.com/p/DgUkFurISQu/", handle: "@medipolmec" },
-      cover: "assets/img/ig-c-level-26.jpg",
+      social: { platform: "instagram", url: "https://www.instagram.com/p/DSSmTebjBmv/", handle: "@medipolmec" },
+      cover: "assets/img/ig-clevel-25-konuklar.jpg",
       description:
         "Kulübün imza etkinliği C-LEVEL'in 2025 edisyonu; sigortadan otomotive, danışmanlıktan teknolojiye uzanan beş lideri aynı sahnede buluşturdu. Öğrenciler oturum aralarında konuşmacılarla birebir görüşme fırsatı buldu.",
       highlights: [
@@ -90,11 +90,11 @@ window.MEC_DATA = (function () {
       social: { platform: "instagram", url: "https://www.instagram.com/p/DgUkFurISQu/", handle: "@medipolmec" },
       cover: "assets/img/ig-c-level-26.jpg",
       description:
-        "Zirveyi ilk kez kampüsün kalbine taşıdık. Türkiye'nin önde gelen şirketlerinden beş C-level yönetici; havacılıkta kurumsal finans, perakendede dönüşüm, hızlı tüketimde marka yönetimi ve e-ticaret lojistiğinde büyümeyi öğrencilerle paylaştı. 50'den fazla marka stant açtı.",
+        "Zirveyi ilk kez kampüsün kalbine taşıdık. Türkiye'nin önde gelen şirketlerinden beş C-level yönetici; havacılıkta kurumsal finans, perakendede dönüşüm, hızlı tüketimde marka yönetimi ve e-ticaret lojistiğinde büyümeyi öğrencilerle paylaştı. 800'den fazla öğrenci katıldı, 50'den fazla marka stant açtı.",
       highlights: [
         "Medipol tarihinde bir ilk: zirve Güney Kampüs'te",
         "5 C-level konuşmacı · 50+ marka standı",
-        "600+ öğrenci katılımı",
+        "800+ öğrenci katılımı",
       ],
       speakers: [
         { name: "Doç. Dr. Zekeriya Demir", title: "Türk Hava Yolları · Mali İşler Genel Müdür Yardımcısı" },
@@ -163,8 +163,8 @@ window.MEC_DATA = (function () {
       status: "past",
       location: "Güney Kampüs · Konferans Salonu",
       city: "Beykoz, İstanbul",
-      social: { platform: "instagram", url: "https://www.instagram.com/p/DgLVXojoghR/", handle: "@medipolmec" },
-      cover: "assets/img/ig-pazarlama.jpg",
+      social: { platform: "linkedin", url: "https://tr.linkedin.com/posts/melisa-buldu-a5613b20a_mec-talks-expo26-22-nisanda-medipol-university-activity-7454970572339331073-IVj2", handle: "MEC Talks EXPO'26" },
+      cover: "assets/img/li-expo26.jpg",
       description:
         "Türkiye'nin en büyük markalarının pazarlama liderleri; veri odaklı büyüme, marka sadakati ve yeni nesil tüketici davranışını tek günde anlattı.",
       highlights: [
@@ -202,8 +202,8 @@ window.MEC_DATA = (function () {
       status: "past",
       location: "Güney Kampüs · Açık Sahne",
       city: "Beykoz, İstanbul",
-      social: { platform: "instagram", url: "https://www.instagram.com/p/DEumXDmMU6o/", handle: "@medipolmec" },
-      cover: "assets/img/ig-1b1n.jpg",
+      social: { platform: "instagram", url: "https://www.instagram.com/p/DXjMFN9Dga7/", handle: "@1b1nbagiskonseri" },
+      cover: "assets/img/ig-1b1n-konser.jpg",
       description:
         "Medipolifonik Bağış Konseri kapsamında düzenlenen sosyal sorumluluk gecesi. Pera grubunun sahne aldığı etkinlikte toplanan bağışlar ihtiyaç sahibi öğrencilere aktarıldı.",
       highlights: [
@@ -301,8 +301,8 @@ window.MEC_DATA = (function () {
       status: "past",
       location: "Kuzey Kampüs · MEC Lab",
       city: "Beykoz, İstanbul",
-      social: { platform: "instagram", url: "https://www.instagram.com/p/DgLVXojoghR/", handle: "@medipolmec" },
-      cover: "assets/img/ig-pazarlama.jpg",
+      social: { platform: "instagram", url: "https://www.instagram.com/p/DRu1JPHDIR9/", handle: "@medipolmec" },
+      cover: "assets/img/ig-case-challenge.jpg",
       description:
         "İki günlük vaka analizi yarışması. Öğrenci takımları Pin Drinks'in gerçek iş problemine stratejik çözümler üretti; finalde jüri karşısında sunum yaptı.",
       highlights: [
@@ -376,29 +376,6 @@ window.MEC_DATA = (function () {
       featured: false,
     },
     {
-      id: "evt-10",
-      slug: "private-founder-dinner",
-      title: "MEC Private · Founder Dinner",
-      category: "Private",
-      date: "2027-01-22T19:30:00+03:00",
-      endDate: "2027-01-22T22:30:00+03:00",
-      status: "upcoming",
-      location: "Konum onay sonrası paylaşılır",
-      city: "İstanbul",
-      cover: "assets/img/mec-private-story.jpg",
-      description:
-        "12 kişilik kapalı masa. Erken aşama kurucular, aile şirketi temsilcileri ve yatırımcılarla yemek eşliğinde yapılandırılmış networking. Yalnızca MEC Private üyelerine açıktır.",
-      highlights: ["12 kişi", "Kapalı masa", "Onay sonrası konum"],
-      speakers: [{ name: "MEC Private Circle", title: "Kurucu ve yatırımcılar" }],
-      sponsors: [],
-      sdg: [17],
-      seats: 12,
-      filled: 9,
-      price: "Private",
-      private: true,
-      featured: true,
-    },
-    {
       id: "evt-11",
       slug: "c-level-27",
       title: "MECTalks C-LEVEL'27",
@@ -432,7 +409,7 @@ window.MEC_DATA = (function () {
       category: "Etkinlik",
       date: "2025-12-20",
       read: "5 dk",
-      cover: "assets/img/ig-c-level-26.jpg",
+      cover: "assets/img/ig-clevel-25-konuklar.jpg",
       excerpt:
         "Türkiye Sigorta'nın ana sponsorluğunda düzenlenen C-LEVEL'25'te PwC, BYD, Microsoft, R&S ve Türkiye Sigorta'dan beş lider; belirsizlik çağında karar almayı anlattı.",
       sdg: [17, 10],
@@ -491,7 +468,7 @@ window.MEC_DATA = (function () {
       category: "Zirve",
       date: "2026-04-25",
       read: "5 dk",
-      cover: "assets/img/ig-pazarlama.jpg",
+      cover: "assets/img/li-expo26.jpg",
       excerpt:
         "Novia, Sahibinden.com, MediaMarkt, Shell & Turcas ve Jotun'un pazarlama liderleri; marka sadakatinin yeniden tanımlandığı bir dönemde ölçüm ve yaratıcılık dengesini anlattı.",
       sdg: [17],
@@ -565,7 +542,7 @@ window.MEC_DATA = (function () {
       category: "Case",
       date: "2026-11-30",
       read: "4 dk",
-      cover: "assets/img/ig-pazarlama.jpg",
+      cover: "assets/img/ig-case-challenge.jpg",
       excerpt:
         "İki gün süren vaka yarışmasında takımlar Pin Drinks'in gerçek iş problemine çözüm üretti. Kazananı belirleyen şey sunum değil, uygulanabilirlik oldu.",
       sdg: [17],

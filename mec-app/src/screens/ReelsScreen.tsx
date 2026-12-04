@@ -62,7 +62,7 @@ const REELS: Reel[] = [
     quote: "“Sahne arkası, sahnenin kendisinden daha öğretici.”",
     author: "MEC Private",
     role: "Members only",
-    event: "Founder Dinner · 22 Ocak",
+    event: "Kapalı masa · Private",
     likes: "1.1K",
     colors: ["#0E1E36", "#123C8C", "#04070F"],
   },

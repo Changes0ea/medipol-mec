@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Refleks Terminali · MEC</title>
+<style>
+:root{--navy:#0A192F;--gold:#D4AF37;--silver:#E2E8F0;--muted:#94A3B8;--panel:#112240}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#16294a,#060f1d 70%);color:var(--silver);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:16px;user-select:none}
+header{width:100%;max-width:420px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+h1{font-size:14px;margin:0;letter-spacing:.06em;color:var(--gold)}
+.meta{font-size:11px;color:var(--muted);display:flex;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(92vw,380px)}
+.cell{aspect-ratio:1;border-radius:14px;border:1px solid rgba(226,232,240,.14);background:rgba(17,34,64,.7);display:grid;place-items:center;font-size:24px;transition:background .12s,border-color .12s}
+.cell.on{background:linear-gradient(135deg,#E8C766,#B8962C);border-color:#F0D675;box-shadow:0 0 30px rgba(212,175,55,.35);color:#0A192F}
+.cell.bad{background:rgba(255,107,129,.2);border-color:#FF6B81}
+footer{margin-top:14px;font-size:11px;color:var(--muted);text-align:center;line-height:1.6;max-width:360px}
+button{margin-top:12px;padding:10px 18px;border-radius:999px;border:0;background:linear-gradient(135deg,#E8C766,#B8962C);color:#0A192F;font-weight:700;font-size:13px;cursor:pointer}
+</style></head>
+<body>
+<header><h1>REFLEKS TERMİNALİ</h1><div class="meta"><span id="time">20s</span><span id="score">0</span></div></header>
+<div class="grid" id="grid"></div>
+<footer>Bozulan sunucuyu bul ve dokun. Doğru +1 · yanlış −1 · 20 saniye.</footer>
+<button id="restart" hidden>Tekrar oyna</button>
+<script>
+(function(){
+  const ID='oyun1', KEY='mec.game.'+ID+'.best';
+  const grid=document.getElementById('grid'), timeEl=document.getElementById('time'), scoreEl=document.getElementById('score'), restart=document.getElementById('restart');
+  let time=20, score=0, target=4, running=false, timer=null;
+  const cells=[];
+  for(let i=0;i<9;i++){const b=document.createElement('button');b.className='cell';b.type='button';b.setAttribute('aria-label','Hücre '+(i+1));b.addEventListener('click',()=>tap(i));grid.appendChild(b);cells.push(b);}
+  function paint(){
+    cells.forEach((c,i)=>{c.classList.toggle('on',i===target&&running);c.textContent=i===target&&running?'⚡':'';});
+    scoreEl.textContent='Skor '+score; timeEl.textContent=time+'s';
+  }
+  function submit(v){try{const best=Math.max(v,+(localStorage.getItem(KEY)||0));localStorage.setItem(KEY,String(best));}catch(e){}
+    try{parent.postMessage({type:'mec-score',id:ID,score:v},'*');}catch(e){}}
+  function tap(i){
+    if(!running)return;
+    if(i===target){score++;let n;do{n=Math.floor(Math.random()*9);}while(n===target);target=n;}
+    else{score=Math.max(0,score-1);cells[i].classList.add('bad');setTimeout(()=>cells[i].classList.remove('bad'),180);}
+    paint();
+  }
+  function start(){
+    time=20;score=0;running=true;restart.hidden=true;target=Math.floor(Math.random()*9);paint();
+    clearInterval(timer);
+    timer=setInterval(()=>{time--;if(time<=0){clearInterval(timer);running=false;time=0;paint();submit(score);restart.hidden=false;restart.textContent='Tekrar oyna · '+score+' puan';}paint();},1000);
+  }
+  restart.addEventListener('click',start);
+  paint();start();
+})();
+</script>
+</body></html>

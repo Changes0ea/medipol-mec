@@ -27,7 +27,6 @@
         <a href="etkinlikler.html">Etkinlikler</a>
         <a href="blog.html">Blog</a>
         <a href="mec-private.html">MEC Private</a>
-        <a href="oyunlar.html">Oyunlar</a>
         <a href="bilet.html">Biletlerim</a>
         <a class="nav__cta btn btn--primary btn--sm" href="etkinlikler.html">Bilet al</a>
       </nav>
@@ -53,11 +52,11 @@
         <span class="eyebrow">Operasyon · Bilet doğrulama</span>
         <h1>Kapıda <span class="grad-text">tek bakış.</span></h1>
         <p class="page-hero__lead">
-          QR okut veya kodu elle gir. Katılımcının adı, öğrenci numarası, VIP durumu ve giriş
+          Bilet kodunu gir veya listeden seç. Katılımcının adı, öğrenci numarası, VIP durumu ve giriş
           statüsü anlık güncellenir. Web ve mobil başvuruları aynı merkezi havuzdan okunur.
         </p>
         <div class="page-hero__meta">
-          <span><svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg>Kamera + manuel giriş</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-ticket"></use></svg>Manuel kod doğrulama</span>
           <span><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>Rol bazlı erişim</span>
           <span><svg class="icon" aria-hidden="true"><use href="#i-qr"></use></svg>Tek kullanımlık bilet</span>
         </div>
@@ -134,46 +133,28 @@
             <!-- Tarayıcı -->
             <div class="panel">
               <div class="panel__head">
-                <h2>QR tarayıcı</h2>
-                <span class="pill pill--green pill--dot">Kamera</span>
+                <h2>Bilet doğrulama</h2>
+                <span class="pill pill--gold pill--dot">Manuel giriş</span>
               </div>
               <div class="panel__body">
-                <div class="scanner-stage">
-                  <video id="scanVideo" playsinline muted aria-label="QR kamera görüntüsü"></video>
-                  <div class="scan-frame" aria-hidden="true"></div>
-                  <div class="scan-line" aria-hidden="true"></div>
-                  <div class="scanner-idle" id="scannerIdle">
-                    <div>
-                      <svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg>
-                      <p>Kamerayı başlat ve QR kodu çerçeveye getir.<br>Kamera yoksa manuel kod girişini kullan.</p>
+                <div class="manual-panel">
+                  <p class="small text-muted" style="margin-bottom:12px">
+                    Bilet kodunu gir veya aşağıdaki listeden katılımcıyı seç. QR okutma yalnızca
+                    mobil uygulamadaki İcra Ekibi panelinde bulunur.
+                  </p>
+                  <form id="manualForm" style="display:flex;gap:8px">
+                    <div class="search-box" style="flex:1">
+                      <svg class="icon" aria-hidden="true"><use href="#i-ticket"></use></svg>
+                      <label class="sr-only" for="manualCode">Bilet kodu</label>
+                      <input class="input" id="manualCode" type="text" placeholder="MEC-XXXX-XXXX" autocomplete="off" spellcheck="false">
                     </div>
-                  </div>
+                    <button class="btn btn--primary btn--sm" type="submit">Doğrula</button>
+                  </form>
                 </div>
-                <div class="scanner-controls">
-                  <button class="btn btn--primary btn--sm" type="button" id="startCamera">
-                    <svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg>Kamerayı başlat
-                  </button>
-                  <button class="btn btn--ghost btn--sm" type="button" id="stopCamera">Durdur</button>
-                  <button class="btn btn--ghost btn--sm" type="button" id="demoScan">
-                    <svg class="icon" aria-hidden="true"><use href="#i-bolt"></use></svg>Demo QR okut
-                  </button>
-                </div>
-                <form id="manualForm" style="display:flex;gap:8px;margin-top:10px">
-                  <div class="search-box" style="flex:1">
-                    <svg class="icon" aria-hidden="true"><use href="#i-ticket"></use></svg>
-                    <label class="sr-only" for="manualCode">Bilet kodu</label>
-                    <input class="input" id="manualCode" type="text" placeholder="MEC-XXXX-XXXX" autocomplete="off" spellcheck="false">
-                  </div>
-                  <button class="btn btn--primary btn--sm" type="submit">Doğrula</button>
-                </form>
                 <div class="scan-result" id="scanResult" role="status" aria-live="polite">
                   <div class="scan-result__row"><b>Bekleniyor</b></div>
-                  <p>QR kod okutulduğunda katılımcı bilgisi burada görünür.</p>
+                  <p>Bilet kodu girildiğinde katılımcı bilgisi burada görünür.</p>
                 </div>
-                <p class="form-note" style="margin-top:10px">
-                  Kamera erişimi <strong>https</strong> veya <strong>localhost</strong> üzerinde gerekir.
-                  Dosyayı doğrudan açtıysan (<code>file://</code>) manuel giriş ve demo QR çalışır.
-                </p>
               </div>
             </div>
 
@@ -231,7 +212,6 @@
   </div>
 
   <script src="vendor/qrcode.min.js" defer></script>
-  <script src="vendor/jsQR.js" defer></script>
   <script src="js/data.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simon MEC · MEC</title>
+<style>
+:root{--gold:#D4AF37;--silver:#E2E8F0;--muted:#94A3B8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#16294a,#060f1d 70%);color:var(--silver);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:18px;user-select:none}
+header{width:100%;max-width:380px;display:flex;justify-content:space-between;margin-bottom:10px}
+h1{font-size:14px;margin:0;letter-spacing:.06em;color:var(--gold)}
+.meta{font-size:11px;color:var(--muted)}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(86vw,340px);margin-top:8px}
+.pad{aspect-ratio:1;border-radius:18px;border:2px solid rgba(226,232,240,.1);cursor:pointer;transition:transform .08s,box-shadow .08s;opacity:.72}
+.pad.g{background:#2FBF71}.pad.r{background:#D9534F}.pad.y{background:#D4AF37}.pad.b{background:#3B7BFF}
+.pad.lit{opacity:1;transform:scale(1.03);box-shadow:0 0 30px rgba(226,232,240,.4)}
+footer{margin-top:14px;font-size:11px;color:var(--muted);text-align:center;max-width:340px;line-height:1.6}
+button{margin-top:12px;padding:10px 18px;border-radius:999px;border:0;background:linear-gradient(135deg,#E8C766,#B8962C);color:#0A192F;font-weight:700;font-size:13px;cursor:pointer}
+</style></head>
+<body>
+<header><h1>SIMON MEC</h1><div class="meta" id="meta">Hazır</div></header>
+<div class="pads" id="pads">
+  <button class="pad g" type="button" data-i="0" aria-label="Yeşil"></button>
+  <button class="pad r" type="button" data-i="1" aria-label="Kırmızı"></button>
+  <button class="pad y" type="button" data-i="2" aria-label="Sarı"></button>
+  <button class="pad b" type="button" data-i="3" aria-label="Mavi"></button>
+</div>
+<footer>Diziyi izle, aynı sırayla tekrarla. Her tur bir adım uzar.</footer>
+<button id="restart">Başlat</button>
+<script>
+(function(){
+  const ID='oyun7',KEY='mec.game.'+ID+'.best';
+  const pads=[...document.querySelectorAll('.pad')],meta=document.getElementById('meta'),restart=document.getElementById('restart');
+  let seq=[],input=[],playing=false,accepting=false,round=0;
+  function submit(v){try{const best=Math.max(v,+(localStorage.getItem(KEY)||0));localStorage.setItem(KEY,String(best));}catch(e){}
+    try{parent.postMessage({type:'mec-score',id:ID,score:v},'*');}catch(e){}}
+  function flash(i,ms){pads[i].classList.add('lit');return new Promise(r=>setTimeout(()=>{pads[i].classList.remove('lit');r();},ms||420));}
+  async function show(){
+    accepting=false;playing=true;meta.textContent='İzle…';
+    for(const i of seq){await flash(i,420);await new Promise(r=>setTimeout(r,130));}
+    playing=false;accepting=true;meta.textContent='Sıra sende · '+seq.length;
+  }
+  function next(){
+    seq.push(Math.floor(Math.random()*4));input=[];show();
+  }
+  async function tap(i){
+    if(!accepting)return;
+    await flash(i,180);
+    input.push(i);
+    const pos=input.length-1;
+    if(input[pos]!==seq[pos]){accepting=false;submit(seq.length-1);meta.textContent='Yanlış · '+Math.max(0,seq.length-1)+' tur';restart.textContent='Tekrar oyna';return;}
+    if(input.length===seq.length){accepting=false;round=seq.length;meta.textContent='Doğru! '+round+' tur';setTimeout(next,650);}
+  }
+  pads.forEach(p=>p.addEventListener('click',()=>tap(Number(p.dataset.i))));
+  function start(){seq=[];input=[];round=0;restart.textContent='Yeniden başlat';next();}
+  restart.addEventListener('click',start);
+})();
+</script>
+</body></html>

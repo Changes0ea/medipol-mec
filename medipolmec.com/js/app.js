@@ -18,8 +18,8 @@
   const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const POOL_KEY = "mec.pool.v1";
-  const TICKETS_KEY = "mec.tickets.v1";
+  const POOL_KEY = "mec.pool.v2";
+  const TICKETS_KEY = "mec.tickets.v2";
   const PRIVATE_KEY = "mec.private.v1";
   const ROLE_KEY = "mec.role.v1";
   const SCORES_KEY = "mec.games.scores.v1";
@@ -194,13 +194,13 @@
     const seed = [
       ["Elif Yalçın", "20240112", "c-level-27", false, "valid", "web"],
       ["Mert Aydın", "20230884", "c-level-27", true, "checked-in", "mobile"],
-      ["Zeynep Kara", "20241205", "private-founder-dinner", true, "checked-in", "mobile"],
+      ["Zeynep Kara", "20241205", "c-level-27", true, "checked-in", "mobile"],
       ["Kerem Şahin", "20230047", "c-level-27", false, "valid", "web"],
-      ["Ada Demir", "20240993", "private-founder-dinner", true, "valid", "web"],
+      ["Ada Demir", "20240993", "mec-talks-pazarlama-zirvesi", true, "valid", "web"],
       ["Bora Çetin", "20221300", "c-level-27", false, "checked-in", "mobile"],
       ["Selin Aksoy", "20240671", "c-level-27", false, "valid", "web"],
       ["Ege Ünal", "20231127", "c-level-27", true, "valid", "mobile"],
-      ["Nazlı Yıldız", "20240235", "private-founder-dinner", true, "checked-in", "web"],
+      ["Nazlı Yıldız", "20240235", "mec-talks-pazarlama-zirvesi", true, "checked-in", "web"],
       ["Can Erdoğan", "20231056", "c-level-27", false, "valid", "web"],
     ];
     const pool = seed.map(([name, studentNo, eventSlug, vip, status, source], i) => {
@@ -770,7 +770,7 @@
         ["clock", "48 saat erken erişim", "Kontenjanlar genel açılıştan önce Private üyelere açılır."],
         ["play", "Kapalı içerik arşivi", "Konuşma kayıtları, vaka çalışmaları ve mentor notları."],
         ["users", "Mentor ofis saatleri", "Her ay 20 dakikalık birebir mentorluk görüşmeleri."],
-        ["spark", "Founder Dinner", "12 kişilik kapalı masalarda kurucu ve yatırımcılarla ağ."],
+        ["spark", "Kapalı masalar", "Kurucu ve yatırımcılarla küçük, yapılandırılmış networking masaları."],
         ["shield", "Dönemlik değerlendirme", "Aktif katılım ve topluluğa katkı üzerinden gözden geçirme."],
         ["globe", "Mezun ve profesyonel ağı", "Sektör bazlı küçük buluşmalar ve staj önceliği."],
       ].map(([ic, t, d]) => `<div class="private-perk">${icon(ic)}<div><b>${t}</b><span class="text-muted small">${d}</span></div></div>`).join("");
@@ -882,7 +882,6 @@
     const panel = $("#ekipPanel");
     const roleLabel = $("#roleLabel");
     let role = readJSON(ROLE_KEY, null);
-    let stream = null, scanTimer = null, lastCode = "";
 
     const allowed = () => role === "crew" || role === "board";
 
@@ -909,7 +908,6 @@
     });
 
     $("#switchRole") && $("#switchRole").addEventListener("click", () => {
-      stopCamera();
       role = null;
       writeJSON(ROLE_KEY, null);
       panel.hidden = true;
@@ -989,65 +987,6 @@
     });
     $("#participantSearch") && $("#participantSearch").addEventListener("input", renderList);
 
-    $("#demoScan") && $("#demoScan").addEventListener("click", () => {
-      const pending = getPool().find((p) => p.status !== "checked-in");
-      if (!pending) { showResult("warn", "Bekleyen bilet yok", ["Tüm katılımcılar giriş yapmış."]); return; }
-      showResult("warn", "QR okunuyor…", ["Kamera simülasyonu çalışıyor."]);
-      setTimeout(() => checkIn(pending.ticketId), 900);
-    });
-
-    async function startCamera() {
-      const video = $("#scanVideo");
-      const idle = $("#scannerIdle");
-      if (!video) return;
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showResult("error", "Kamera kullanılamıyor", ["Tarayıcı kamerayı desteklemiyor veya sayfa güvenli bağlamda değil (https/localhost gerekir).", "Manuel kod girişini kullanabilirsin."]);
-        return;
-      }
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
-        video.srcObject = stream;
-        await video.play();
-        if (idle) idle.hidden = true;
-        const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
-        const tick = () => {
-          if (!stream) return;
-          if (video.readyState === video.HAVE_ENOUGH_DATA) {
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            if (window.jsQR) {
-              const found = window.jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" });
-              if (found && found.data && found.data !== lastCode) {
-                lastCode = found.data;
-                stopCamera();
-                checkIn(found.data);
-                return;
-              }
-            }
-          }
-          scanTimer = setTimeout(tick, 260);
-        };
-        tick();
-        toast("Kamera açıldı; QR kodu çerçeveye getir.");
-      } catch (err) {
-        showResult("error", "Kamera izni verilmedi", ["Tarayıcı adres çubuğundan kamera iznini aç.", "Manuel kod girişi her zaman kullanılabilir."]);
-      }
-    }
-    function stopCamera() {
-      clearTimeout(scanTimer);
-      scanTimer = null;
-      if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
-      const v = $("#scanVideo");
-      if (v) v.srcObject = null;
-      const idle = $("#scannerIdle");
-      if (idle) idle.hidden = false;
-    }
-    $("#startCamera") && $("#startCamera").addEventListener("click", startCamera);
-    $("#stopCamera") && $("#stopCamera").addEventListener("click", () => { stopCamera(); toast("Kamera kapatıldı."); });
-
     $("#resetDemo") && $("#resetDemo").addEventListener("click", () => {
       if (!confirm("Demo katılımcı havuzu sıfırlansın mı? Oluşturduğun biletler silinmez.")) return;
       localStorage.removeItem(POOL_KEY);
@@ -1070,7 +1009,6 @@
       toast("Katılımcı listesi indirildi.");
     });
 
-    window.addEventListener("beforeunload", stopCamera);
 
     if (allowed()) showPanel();
   }

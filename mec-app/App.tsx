@@ -20,13 +20,14 @@ import EventsScreen from "./src/screens/EventsScreen";
 import EventDetailScreen from "./src/screens/EventDetailScreen";
 import ApplyScreen from "./src/screens/ApplyScreen";
 import TicketScreen from "./src/screens/TicketScreen";
-import GamesScreen from "./src/screens/GamesScreen";
 import GamePlayScreen from "./src/screens/GamePlayScreen";
 import PrivateScreen from "./src/screens/PrivateScreen";
 import PrivateApplyScreen from "./src/screens/PrivateApplyScreen";
+import GamesScreen from "./src/screens/GamesScreen";
 import ProfileScreen from "./src/screens/ProfileScreen";
 import AuthScreen from "./src/screens/AuthScreen";
 import SavedScreen from "./src/screens/SavedScreen";
+import ScannerScreen from "./src/screens/ScannerScreen";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -120,6 +121,7 @@ function Root() {
         <Stack.Screen name="Private" component={PrivateScreen} />
         <Stack.Screen name="PrivateApply" component={PrivateApplyScreen} />
         <Stack.Screen name="Saved" component={SavedScreen} />
+        <Stack.Screen name="Scanner" component={ScannerScreen} options={{ presentation: "modal" }} />
         <Stack.Screen
           name="Auth"
           component={AuthScreen}
