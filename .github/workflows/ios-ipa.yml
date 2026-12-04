@@ -19,8 +19,9 @@ concurrency:
 jobs:
   ipa:
     name: Medipol MEC IPA
-    # RN 0.88 / Expo SDK 58 Swift 6.2 araç zinciri istiyor → Xcode 26 içeren imaj.
-    runs-on: macos-26
+    # macos-26 imajı bu hesapta kapasite bulamıyor; macos-15 imajında
+    # kurulu en yeni Xcode (26.x varsa) seçilir.
+    runs-on: macos-15
     timeout-minutes: 60
     defaults:
       run:
@@ -40,8 +41,11 @@ jobs:
       - name: Xcode sürümü
         run: |
           set -euo pipefail
-          ls /Applications | grep -i '^Xcode' || true
-          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -n1)"
+          echo "--- Kurulu Xcode'lar ---"
+          ls -d /Applications/Xcode*.app || true
+          # Swift 6.2 gerektiren bağımlılıklar için en yeni Xcode'u seç.
+          NEWEST="$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -n1 || true)"
+          if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; fi
           xcodebuild -version
           swift --version
 
