@@ -59,6 +59,9 @@ jobs:
       - name: Bağımlılıkları kur
         run: npm ci --no-audit --no-fund
 
+      - name: Swift paketi uyumu (library evolution kapat)
+        run: node scripts/ci-patch-swift-package.js
+
       - name: iOS projesini üret (expo prebuild)
         run: npx expo prebuild --platform ios --clean
         env:
