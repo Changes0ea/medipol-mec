@@ -1,0 +1,106 @@
+name: iOS IPA (imzasız — Sideloadly için)
+
+# StudioKick deposundaki akışın aynısı: GitHub'ın ücretsiz macOS sunucusunda
+# imzasız IPA derler, Artifacts'tan indirip Sideloadly ile telefona yüklersin.
+# Apple Developer hesabı / sertifika gerekmez.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mec-app/**"
+      - ".github/workflows/ios-ipa.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ios-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    name: Medipol MEC IPA
+    runs-on: macos-15
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mec-app
+
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mec-app/package-lock.json
+
+      - name: Xcode sürümü
+        run: xcodebuild -version
+
+      - name: Bağımlılıkları kur
+        run: npm ci --no-audit --no-fund
+
+      - name: iOS projesini üret (expo prebuild)
+        run: npx expo prebuild --platform ios --clean
+        env:
+          CI: "1"
+          EXPO_NO_TELEMETRY: "1"
+
+      - name: CocoaPods
+        working-directory: mec-app/ios
+        run: |
+          set -euo pipefail
+          export LANG=en_US.UTF-8
+          pod --version
+          pod install --repo-update
+
+      - name: İmzasız derle
+        working-directory: mec-app/ios
+        run: |
+          set -euo pipefail
+          WORKSPACE="$(ls -d *.xcworkspace | head -n1)"
+          SCHEME="$(xcodebuild -workspace "$WORKSPACE" -list -json \
+            | python3 -c 'import sys,json; d=json.load(sys.stdin)["workspace"]; print(d.get("schemes", [d["name"]])[0])')"
+          echo "Workspace: $WORKSPACE"
+          echo "Scheme:    $SCHEME"
+          xcodebuild \
+            -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath "$PWD/build" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            DEVELOPMENT_TEAM="" \
+            ENABLE_BITCODE=NO \
+            build
+
+      - name: IPA paketle
+        working-directory: mec-app
+        run: |
+          set -euo pipefail
+          APP="$(find ios/build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -n1)"
+          echo "Uygulama: $APP"
+          test -d "$APP"
+          rm -rf Payload MedipolMEC-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry MedipolMEC-unsigned.ipa Payload
+          ls -lh MedipolMEC-unsigned.ipa
+          shasum -a 256 MedipolMEC-unsigned.ipa | tee sha256.txt
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist"
+
+      - name: Artifact yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: MedipolMEC-ipa
+          path: |
+            mec-app/MedipolMEC-unsigned.ipa
+            mec-app/sha256.txt
+          if-no-files-found: error
+          retention-days: 30
