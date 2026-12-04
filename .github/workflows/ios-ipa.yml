@@ -61,10 +61,12 @@ jobs:
         run: |
           set -euo pipefail
           WORKSPACE="$(ls -d *.xcworkspace | head -n1)"
-          SCHEME="$(xcodebuild -workspace "$WORKSPACE" -list -json \
-            | python3 -c 'import sys,json; d=json.load(sys.stdin)["workspace"]; print(d.get("schemes", [d["name"]])[0])')"
+          # Workspace ile aynı adı taşıyan scheme uygulama scheme'idir.
+          # (Pods workspace içinde "boost", "RCT-Folly" gibi scheme'ler de listelenir.)
+          SCHEME="${WORKSPACE%.xcworkspace}"
           echo "Workspace: $WORKSPACE"
           echo "Scheme:    $SCHEME"
+          xcodebuild -workspace "$WORKSPACE" -list
           xcodebuild \
             -workspace "$WORKSPACE" \
             -scheme "$SCHEME" \
@@ -83,9 +85,13 @@ jobs:
         working-directory: mec-app
         run: |
           set -euo pipefail
-          APP="$(find ios/build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -n1)"
-          echo "Uygulama: $APP"
-          test -d "$APP"
+          APP="$(find ios/build/Build/Products -maxdepth 3 -name '*.app' -type d | head -n1)"
+          echo "Uygulama: ${APP:-BULUNAMADI}"
+          if [ ! -d "${APP:-}" ]; then
+            echo "--- build/Products içeriği ---"
+            find ios/build/Build/Products -maxdepth 3 -type d | head -n 40
+            exit 1
+          fi
           rm -rf Payload MedipolMEC-unsigned.ipa
           mkdir -p Payload
           cp -R "$APP" Payload/
