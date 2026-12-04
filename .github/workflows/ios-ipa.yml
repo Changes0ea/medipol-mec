@@ -19,7 +19,8 @@ concurrency:
 jobs:
   ipa:
     name: Medipol MEC IPA
-    runs-on: macos-15
+    # RN 0.88 / Expo SDK 58 Swift 6.2 araç zinciri istiyor → Xcode 26 içeren imaj.
+    runs-on: macos-26
     timeout-minutes: 60
     defaults:
       run:
@@ -37,7 +38,12 @@ jobs:
           cache-dependency-path: mec-app/package-lock.json
 
       - name: Xcode sürümü
-        run: xcodebuild -version
+        run: |
+          set -euo pipefail
+          ls /Applications | grep -i '^Xcode' || true
+          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -n1)"
+          xcodebuild -version
+          swift --version
 
       - name: Bağımlılıkları kur
         run: npm ci --no-audit --no-fund
