@@ -58,6 +58,9 @@ jobs:
           CI: "1"
           EXPO_NO_TELEMETRY: "1"
 
+      - name: Podfile yaması (Swift 6.2 uyumu)
+        run: ruby scripts/ci-patch-podfile.rb
+
       - name: CocoaPods
         working-directory: mec-app/ios
         run: |
