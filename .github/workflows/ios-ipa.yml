@@ -52,6 +52,9 @@ jobs:
       - name: Bağımlılıkları kur
         run: npm ci --no-audit --no-fund
 
+      - name: Swift 6.2 uyumu (paket dil modu)
+        run: node scripts/ci-patch-swift-mode.js
+
       - name: iOS projesini üret (expo prebuild)
         run: npx expo prebuild --platform ios --clean
         env:
