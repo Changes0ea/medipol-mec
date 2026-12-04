@@ -40,7 +40,7 @@ if (fs.existsSync(root)) {
   }
 }
 
-const FLAGS = ["-enable-library-evolution", "-emit-module-interface", "-no-verify-emitted-module-interface"];
+const FLAGS = ["-enable-library-evolution", "-emit-module-interface"];
 let patched = 0;
 
 for (const file of targets) {
