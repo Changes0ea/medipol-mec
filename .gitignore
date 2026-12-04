@@ -1,0 +1,33 @@
+# Git
+node_modules/
+dist/
+.expo/
+*.log
+
+# Ortam / sırlar
+.env
+.env.*
+secrets/
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+service-account*.json
+
+# Expo / EAS çıktıları
+mec-app/.expo/
+mec-app/dist/
+mec-app/android/
+mec-app/ios/
+mec-app/*.ipa
+mec-app/*.apk
+mec-app/*.aab
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editör
+.vscode/
+.idea/
