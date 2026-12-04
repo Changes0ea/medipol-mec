@@ -43,17 +43,21 @@ jobs:
           set -euo pipefail
           echo "--- Kurulu Xcode'lar ---"
           ls -d /Applications/Xcode*.app || true
-          # Swift 6.2 gerektiren bağımlılıklar için en yeni Xcode'u seç.
-          NEWEST="$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -n1 || true)"
-          if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; fi
+          # Expo SDK 58 / RN 0.88, Xcode 26.2 ile doğrulanmış.
+          # 26.3'ün Swift 6.2.4 derleyicisi expo-modules-jsi içinde hata veriyor.
+          CANDIDATES=(/Applications/Xcode_26.2.app /Applications/Xcode_26.2.0.app)
+          PICKED=""
+          for c in "${CANDIDATES[@]}"; do
+            if [ -d "$c" ]; then PICKED="$c"; break; fi
+          done
+          if [ -z "$PICKED" ]; then PICKED="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | head -n1)"; fi
+          echo "Seçilen: $PICKED"
+          sudo xcode-select -s "$PICKED"
           xcodebuild -version
           swift --version
 
       - name: Bağımlılıkları kur
         run: npm ci --no-audit --no-fund
-
-      - name: Swift 6.2 uyumu (paket dil modu)
-        run: node scripts/ci-patch-swift-mode.js
 
       - name: iOS projesini üret (expo prebuild)
         run: npx expo prebuild --platform ios --clean
@@ -91,8 +95,6 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             CODE_SIGN_ENTITLEMENTS="" \
             DEVELOPMENT_TEAM="" \
-            SWIFT_VERSION=5.0 \
-            SWIFT_STRICT_CONCURRENCY=minimal \
             ENABLE_BITCODE=NO \
             build
 
