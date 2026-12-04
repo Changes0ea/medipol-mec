@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kargo Kaçış · MEC</title>
+<style>
+:root{--gold:#D4AF37;--silver:#E2E8F0;--muted:#94A3B8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#16294a,#060f1d 70%);color:var(--silver);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:14px;user-select:none}
+header{width:100%;max-width:420px;display:flex;justify-content:space-between;margin-bottom:10px}
+h1{font-size:14px;margin:0;letter-spacing:.06em;color:var(--gold)}
+.meta{font-size:11px;color:var(--muted);display:flex;gap:12px}
+canvas{width:min(94vw,420px);height:auto;border-radius:14px;border:1px solid rgba(226,232,240,.14);background:#071120;touch-action:none}
+footer{margin-top:10px;font-size:11px;color:var(--muted);text-align:center;max-width:360px;line-height:1.6}
+button{margin-top:10px;padding:10px 18px;border-radius:999px;border:0;background:linear-gradient(135deg,#E8C766,#B8962C);color:#0A192F;font-weight:700;font-size:13px;cursor:pointer}
+</style></head>
+<body>
+<header><h1>KARGO KAÇIŞ</h1><div class="meta"><span id="lives">❤❤❤</span><span id="score">0</span></div></header>
+<canvas id="c" width="420" height="520"></canvas>
+<footer>Paketleri kaçırmadan yakala. Fare / parmak / ok tuşlarıyla hareket et.</footer>
+<button id="restart" hidden>Tekrar oyna</button>
+<script>
+(function(){
+  const ID='oyun6',KEY='mec.game.'+ID+'.best';
+  const cv=document.getElementById('c'),ctx=cv.getContext('2d'),scoreEl=document.getElementById('score'),livesEl=document.getElementById('lives'),restart=document.getElementById('restart');
+  const W=cv.width,H=cv.height;
+  let x=W/2,items=[],score=0,lives=3,running=false,last=0,spawn=0,raf=null;
+  function submit(v){try{const best=Math.max(v,+(localStorage.getItem(KEY)||0));localStorage.setItem(KEY,String(best));}catch(e){}
+    try{parent.postMessage({type:'mec-score',id:ID,score:v},'*');}catch(e){}}
+  function reset(){x=W/2;items=[];score=0;lives=3;spawn=0;running=true;restart.hidden=true;scoreEl.textContent='0';livesEl.textContent='❤❤❤';last=performance.now();if(raf)cancelAnimationFrame(raf);loop(last);}
+  function loop(t){
+    if(!running)return;
+    const dt=Math.min(40,t-last);last=t;spawn+=dt;
+    if(spawn>620){spawn=0;items.push({x:40+Math.random()*(W-80),y:-20,s:20+Math.random()*12,v:.12+Math.random()*.1});}
+    items.forEach(it=>it.y+=it.v*dt*.16);
+    items=items.filter(it=>{
+      if(it.y>H-56&&it.y<H-20&&Math.abs(it.x-x)<46){score++;scoreEl.textContent=score;return false;}
+      if(it.y>H+30){lives--;livesEl.textContent='❤'.repeat(Math.max(0,lives))||'—';if(lives<=0){end();return false;}return false;}
+      return true;
+    });
+    draw();raf=requestAnimationFrame(loop);
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle='rgba(212,175,55,.15)';ctx.lineWidth=1;
+    for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(0,i*100+30);ctx.lineTo(W,i*100+30);ctx.stroke();}
+    items.forEach(it=>{
+      ctx.fillStyle='#D4AF37';ctx.fillRect(it.x-it.s/2,it.y-it.s/2,it.s,it.s);
+      ctx.strokeStyle='rgba(10,25,47,.6)';ctx.strokeRect(it.x-it.s/2,it.y-it.s/2,it.s,it.s);
+    });
+    ctx.fillStyle='#E2E8F0';ctx.fillRect(x-40,H-42,80,14);
+    ctx.fillStyle='#7FB4FF';ctx.fillRect(x-16,H-52,32,10);
+  }
+  function end(){running=false;submit(score);restart.hidden=false;restart.textContent='Tekrar oyna · '+score+' puan';ctx.fillStyle='rgba(6,15,29,.7)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#D4AF37';ctx.font='bold 22px system-ui';ctx.textAlign='center';ctx.fillText('Süre doldu · '+score, W/2, H/2);}
+  cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();x=Math.max(40,Math.min(W-40,(e.clientX-r.left)*(W/r.width)));});
+  cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();x=Math.max(40,Math.min(W-40,(e.clientX-r.left)*(W/r.width)));});
+  window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')x=Math.max(40,x-28);if(e.key==='ArrowRight')x=Math.min(W-40,x+28);});
+  restart.addEventListener('click',reset);reset();
+})();
+</script>
+</body></html>

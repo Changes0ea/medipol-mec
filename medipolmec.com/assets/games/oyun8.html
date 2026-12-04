@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kelime Borsası · MEC</title>
+<style>
+:root{--gold:#D4AF37;--silver:#E2E8F0;--muted:#94A3B8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#16294a,#060f1d 70%);color:var(--silver);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:20px;user-select:none}
+header{width:100%;max-width:400px;display:flex;justify-content:space-between;margin-bottom:14px}
+h1{font-size:14px;margin:0;letter-spacing:.06em;color:var(--gold)}
+.meta{font-size:11px;color:var(--muted)}
+.letters{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:16px 0 6px}
+.letters span{width:38px;height:44px;border-radius:9px;border:1px solid rgba(212,175,55,.35);background:rgba(212,175,55,.08);display:grid;place-items:center;font-family:Georgia,serif;font-size:20px;font-weight:700;color:var(--gold)}
+.hint{font-size:11px;color:var(--muted);margin:10px 0 4px;text-align:center}
+input{width:min(86vw,320px);padding:12px 14px;border-radius:11px;border:1px solid rgba(226,232,240,.2);background:rgba(6,15,29,.7);color:var(--silver);font-size:16px;text-align:center;letter-spacing:.16em;text-transform:uppercase}
+input:focus{outline:none;border-color:var(--gold)}
+.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center}
+button{padding:10px 18px;border-radius:999px;border:1px solid rgba(226,232,240,.2);background:rgba(226,232,240,.05);color:var(--silver);font-weight:600;font-size:13px;cursor:pointer}
+button.primary{border:0;background:linear-gradient(135deg,#E8C766,#B8962C);color:#0A192F;font-weight:700}
+footer{margin-top:16px;font-size:11px;color:var(--muted);text-align:center;max-width:340px;line-height:1.6}
+</style></head>
+<body>
+<header><h1>KELİME BORSASI</h1><div class="meta" id="meta">Soru 1/8 · 0</div></header>
+<div class="letters" id="letters"></div>
+<p class="hint" id="hint">İş dünyasından bir terim</p>
+<input id="guess" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CEVABI YAZ" aria-label="Cevap">
+<div class="actions">
+  <button class="primary" id="check" type="button">Kontrol et</button>
+  <button id="skip" type="button">Pas geç</button>
+</div>
+<footer>Karışık harflerden terimi çöz. Doğru cevap +3 puan.</footer>
+<button id="restart" hidden>Tekrar oyna</button>
+<script>
+(function(){
+  const ID='oyun8',KEY='mec.game.'+ID+'.best';
+  const WORDS=['GİRİŞİM','YATIRIM','LİDERLİK','PAZARLAMA','SÜRDÜRÜLEBİLİRLİK','MÜZAKERE','STRATEJİ','KATILIM'];
+  const lettersEl=document.getElementById('letters'),hint=document.getElementById('hint'),meta=document.getElementById('meta'),guess=document.getElementById('guess'),restart=document.getElementById('restart');
+  let queue=[],current=0,score=0,locked=false;
+  const TR_MAP={'İ':'I','I':'I','Ş':'S','Ğ':'G','Ü':'U','Ö':'O','Ç':'C'};
+  function scramble(w){const a=[...w];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function plain(s){
+    return [...s.toLocaleUpperCase('tr-TR')].map(ch=>TR_MAP[ch]||ch).join('').replace(/\s/g,'');
+  }
+  function submit(v){try{const best=Math.max(v,+(localStorage.getItem(KEY)||0));localStorage.setItem(KEY,String(best));}catch(e){}
+    try{parent.postMessage({type:'mec-score',id:ID,score:v},'*');}catch(e){}}
+  function render(){
+    const w=queue[current];
+    lettersEl.innerHTML=scramble(w).map(c=>'<span>'+c+'</span>').join('');
+    hint.textContent='İpucu: '+w.length+' harf · '+(current<3?'iş dünyası':current<6?'yönetim':'topluluk');
+    meta.textContent='Soru '+(current+1)+'/'+queue.length+' · '+score;
+    guess.value='';locked=false;guess.focus();
+  }
+  function check(){
+    if(locked)return;
+    if(plain(guess.value)===plain(queue[current])){score+=3;locked=true;next();}
+    else{guess.style.borderColor='#FF6B81';setTimeout(()=>guess.style.borderColor='',500);guess.select();}
+  }
+  function next(){setTimeout(()=>{
+    current++;
+    if(current>=queue.length){
+      lettersEl.innerHTML='';hint.textContent='Tur tamamlandı';meta.textContent='Skor '+score;
+      restart.hidden=false;submit(score);return;
+    }
+    render();
+  },320);}
+  function skip(){if(locked)return;locked=true;next();}
+  function start(){queue=[...WORDS].sort(()=>Math.random()-0.5);current=0;score=0;restart.hidden=true;render();}
+  document.getElementById('check').addEventListener('click',check);
+  document.getElementById('skip').addEventListener('click',skip);
+  guess.addEventListener('keydown',e=>{if(e.key==='Enter')check();});
+  restart.addEventListener('click',start);start();
+})();
+</script>
+</body></html>

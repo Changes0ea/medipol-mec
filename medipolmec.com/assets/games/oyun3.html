@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Founder Quiz · MEC</title>
+<style>
+:root{--gold:#D4AF37;--silver:#E2E8F0;--muted:#94A3B8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#16294a,#060f1d 70%);color:var(--silver);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:18px;user-select:none}
+header{width:100%;max-width:440px;display:flex;justify-content:space-between;margin-bottom:14px}
+h1{font-size:14px;margin:0;letter-spacing:.06em;color:var(--gold)}
+.meta{font-size:11px;color:var(--muted)}
+.q{width:100%;max-width:440px;font-size:17px;line-height:1.45;margin:6px 0 16px;font-weight:600}
+.opts{width:100%;max-width:440px;display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;padding:13px;border-radius:12px;border:1px solid rgba(226,232,240,.14);background:rgba(17,34,64,.7);color:var(--silver);font-size:13px;text-align:left;cursor:pointer}
+.opt b{width:22px;height:22px;border-radius:50%;background:rgba(212,175,55,.14);color:var(--gold);font-size:10px;display:grid;place-items:center;flex:0 0 auto}
+.opt.ok{border-color:#46E0A8;background:rgba(70,224,168,.12)}
+.opt.no{border-color:#FF6B81;background:rgba(255,107,129,.1)}
+footer{margin-top:14px;font-size:11px;color:var(--muted)}
+button{margin-top:14px;padding:10px 18px;border-radius:999px;border:0;background:linear-gradient(135deg,#E8C766,#B8962C);color:#0A192F;font-weight:700;font-size:13px;cursor:pointer}
+</style></head>
+<body>
+<header><h1>FOUNDER QUIZ</h1><div class="meta" id="meta">1/5 · 0 puan</div></header>
+<p class="q" id="q">Yükleniyor…</p>
+<div class="opts" id="opts"></div>
+<footer>Girişimcilik, liderlik ve MEC tarihi.</footer>
+<button id="restart" hidden>Tekrar oyna</button>
+<script>
+(function(){
+  const ID='oyun3',KEY='mec.game.'+ID+'.best';
+  const Q=[
+    {q:'Bir girişimcinin ilk yatırım turu genellikle hangi aşamada gelir?',o:['Seed / Pre-seed','Series C','IPO','Buyout'],a:0},
+    {q:'Hangi C-level unvan finansal disiplinden sorumludur?',o:['CMO','CFO','CPO','CHRO'],a:1},
+    {q:'MEC\'in imza etkinliğinin adı nedir?',o:['MEC Summit','C-LEVEL','Founders Week','Business Camp'],a:1},
+    {q:'Ürün–pazar uyumunun en güçlü sinyali hangisidir?',o:['Logo tasarımı','Organik tekrar kullanım','Çalışan sayısı','Ofis büyüklüğü'],a:1},
+    {q:'“Runway” neyi ifade eder?',o:['Nakitin kaç ay yettiği','Pazar büyüklüğü','Ekip sayısı','Marka bilinirliği'],a:0},
+    {q:'MEC hangi yılda kuruldu?',o:['2010','2012','2015','2018'],a:2},
+    {q:'Hangi SKA toplumsal cinsiyet eşitliğini hedefler?',o:['SKA 5','SKA 10','SKA 17','SKA 3'],a:0},
+    {q:'“Towards the Top Nonstop” neyi ifade eder?',o:['Bir sponsor sloganı','Kulübün mottolarından biri','Bir etkinlik adı','Bir ödül'],a:1}
+  ];
+  let i=0,score=0,locked=false;
+  const qEl=document.getElementById('q'),opts=document.getElementById('opts'),meta=document.getElementById('meta'),restart=document.getElementById('restart');
+  function submit(v){try{const best=Math.max(v,+(localStorage.getItem(KEY)||0));localStorage.setItem(KEY,String(best));}catch(e){}
+    try{parent.postMessage({type:'mec-score',id:ID,score:v},'*');}catch(e){}}
+  function render(){
+    locked=false;const item=Q[i];qEl.textContent=item.q;meta.textContent=(i+1)+'/'+Q.length+' · '+score+' puan';opts.innerHTML='';
+    item.o.forEach((t,idx)=>{
+      const b=document.createElement('button');b.type='button';b.className='opt';b.innerHTML='<b>'+String.fromCharCode(65+idx)+'</b><span>'+t+'</span>';
+      b.addEventListener('click',()=>pick(idx,b));opts.appendChild(b);
+    });
+  }
+  function pick(idx,btn){
+    if(locked)return;locked=true;
+    const item=Q[i];
+    if(idx===item.a){score++;btn.classList.add('ok');}
+    else{btn.classList.add('no');opts.children[item.a].classList.add('ok');}
+    setTimeout(()=>{
+      if(i+1>=Q.length){submit(score);meta.textContent='Bitti · '+score+'/'+Q.length;pairsEnd();}
+      else{i++;render();}
+    },800);
+  }
+  function pairsEnd(){
+    qEl.textContent='Tur tamamlandı: '+score+' / '+Q.length;
+    opts.innerHTML='';
+    restart.hidden=false;restart.textContent='Tekrar oyna';
+  }
+  function start(){i=0;score=0;restart.hidden=true;render();}
+  restart.addEventListener('click',start);start();
+})();
+</script>
+</body></html>

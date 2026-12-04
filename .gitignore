@@ -31,3 +31,8 @@ desktop.ini
 # Editör
 .vscode/
 .idea/
+
+# Yerel arac zinciri (sharp, fontlar)
+tools/node_modules/
+tools/img/node_modules/
+tools/fetch/

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kule Kur · MEC</title>
+<style>
+:root{--gold:#D4AF37;--silver:#E2E8F0;--muted:#94A3B8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#16294a,#060f1d 70%);color:var(--silver);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:14px;user-select:none}
+header{width:100%;max-width:400px;display:flex;justify-content:space-between;margin-bottom:8px}
+h1{font-size:14px;margin:0;letter-spacing:.06em;color:var(--gold)}
+.meta{font-size:11px;color:var(--muted);display:flex;gap:12px}
+canvas{width:min(94vw,380px);height:auto;border-radius:14px;border:1px solid rgba(226,232,240,.14);background:#071120;touch-action:none}
+footer{margin-top:10px;font-size:11px;color:var(--muted);text-align:center;max-width:340px;line-height:1.6}
+button{margin-top:10px;padding:10px 18px;border-radius:999px;border:0;background:linear-gradient(135deg,#E8C766,#B8962C);color:#0A192F;font-weight:700;font-size:13px;cursor:pointer}
+</style></head>
+<body>
+<header><h1>KULE KUR</h1><div class="meta"><span id="height">0 kat</span><span id="best">—</span></div></header>
+<canvas id="c" width="380" height="520"></canvas>
+<footer>Blok hizadayken dokun / boşluğa bas. Üst üste dengeli kule kur.</footer>
+<button id="restart" hidden>Tekrar oyna</button>
+<script>
+(function(){
+  const ID='oyun9',KEY='mec.game.'+ID+'.best';
+  const cv=document.getElementById('c'),ctx=cv.getContext('2d'),heightEl=document.getElementById('height'),bestEl=document.getElementById('best'),restart=document.getElementById('restart');
+  const W=cv.width,H=cv.height,BLOCK=26;
+  let stack=[],moving=null,dir=1,speed=2.1,running=false,score=0;
+  function submit(v){try{const best=Math.max(v,+(localStorage.getItem(KEY)||0));localStorage.setItem(KEY,String(best));}catch(e){}
+    try{parent.postMessage({type:'mec-score',id:ID,score:v},'*');}catch(e){}}
+  function reset(){
+    stack=[{x:W/2-60,y:H-40,w:120,h:BLOCK}];
+    score=0;running=true;restart.hidden=true;heightEl.textContent='0 kat';
+    bestEl.textContent='En iyi '+(+(localStorage.getItem(KEY)||0));
+    moving={x:20,y:H-40-BLOCK,w:120,h:BLOCK};dir=1;draw();
+  }
+  function drop(){
+    if(!running||!moving)return;
+    const base=stack[stack.length-1];
+    const left=Math.max(base.x,moving.x);
+    const right=Math.min(base.x+base.w,moving.x+moving.w);
+    const overlap=right-left;
+    if(overlap<=6){end();return;}
+    const block={x:left,y:base.y-BLOCK,w:overlap,h:BLOCK};
+    stack.push(block);score++;
+    heightEl.textContent=score+' kat';
+    if(score>=12){end(true);return;}
+    moving={x:20,y:block.y-BLOCK,w:overlap,h:BLOCK};dir=1;draw();
+  }
+  function end(win){
+    running=false;
+    if(win){submit(score);}
+    else{submit(Math.max(0,score-1));}
+    bestEl.textContent='En iyi '+(+(localStorage.getItem(KEY)||0));
+    restart.hidden=false;restart.textContent='Tekrar oyna · '+score+' kat';
+    ctx.fillStyle='rgba(6,15,29,.72)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#D4AF37';ctx.font='bold 22px system-ui';ctx.textAlign='center';
+    ctx.fillText(win?'Kule tamam!':'Devrildi', W/2, H/2-8);
+    ctx.font='13px system-ui';ctx.fillStyle='#94A3B8';ctx.fillText(score+' kat', W/2, H/2+18);
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle='rgba(212,175,55,.1)';
+    for(let y=H-40;y>0;y-=BLOCK){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    stack.forEach((b,i)=>{
+      ctx.fillStyle=i===0?'#112240':'#1A2F52';
+      ctx.fillRect(b.x,b.y,b.w,b.h);
+      ctx.strokeStyle='rgba(212,175,55,.5)';ctx.strokeRect(b.x+.5,b.y+.5,b.w-1,b.h-1);
+    });
+    if(moving){
+      ctx.fillStyle='#D4AF37';ctx.fillRect(moving.x,moving.y,moving.w,moving.h);
+      ctx.strokeStyle='#F0D675';ctx.strokeRect(moving.x+.5,moving.y+.5,moving.w-1,moving.h-1);
+    }
+  }
+  function loop(){
+    if(running&&moving){
+      moving.x+=dir*speed;
+      if(moving.x<0){moving.x=0;dir=1;}
+      if(moving.x+moving.w>W){moving.x=W-moving.w;dir=-1;}
+      draw();requestAnimationFrame(loop);
+    }
+  }
+  cv.addEventListener('pointerdown',drop);
+  window.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();drop();}});
+  restart.addEventListener('click',reset);
+  reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bütçe Ustası · MEC</title>
+<style>
+:root{--gold:#D4AF37;--silver:#E2E8F0;--muted:#94A3B8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#16294a,#060f1d 70%);color:var(--silver);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:18px;user-select:none}
+header{width:100%;max-width:420px;display:flex;justify-content:space-between;margin-bottom:10px}
+h1{font-size:14px;margin:0;letter-spacing:.06em;color:var(--gold)}
+.meta{font-size:11px;color:var(--muted);display:flex;gap:12px}
+.sum{font-size:34px;font-weight:700;letter-spacing:-.03em;margin:26px 0 6px;font-variant-numeric:tabular-nums}
+.hint{font-size:11px;color:var(--muted);margin-bottom:22px}
+.opts{width:100%;max-width:400px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{padding:16px;border-radius:12px;border:1px solid rgba(226,232,240,.14);background:rgba(17,34,64,.7);color:var(--silver);font-size:18px;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
+.opt.ok{border-color:#46E0A8;background:rgba(70,224,168,.12);color:#46E0A8}
+.opt.no{border-color:#FF6B81;background:rgba(255,107,129,.1);color:#FF6B81}
+footer{margin-top:16px;font-size:11px;color:var(--muted);text-align:center;max-width:340px;line-height:1.6}
+button{margin-top:12px;padding:10px 18px;border-radius:999px;border:0;background:linear-gradient(135deg,#E8C766,#B8962C);color:#0A192F;font-weight:700;font-size:13px;cursor:pointer}
+</style></head>
+<body>
+<header><h1>BÜTÇE USTASI</h1><div class="meta"><span id="time">30s</span><span id="score">0</span></div></header>
+<div class="sum" id="sum">—</div>
+<p class="hint">Doğru sonucu seç. 30 saniyede kaç işlem?</p>
+<div class="opts" id="opts"></div>
+<footer>Kısıtlı bütçeyle doğru kararı ver. Yanlış cevap süre kaybettirir.</footer>
+<button id="restart" hidden>Tekrar oyna</button>
+<script>
+(function(){
+  const ID='oyun4',KEY='mec.game.'+ID+'.best';
+  const sumEl=document.getElementById('sum'),opts=document.getElementById('opts'),timeEl=document.getElementById('time'),scoreEl=document.getElementById('score'),restart=document.getElementById('restart');
+  let time=30,score=0,answer=0,timer=null,running=false,locked=false;
+  function make(){
+    const mode=Math.floor(Math.random()*3);
+    let a,b,text;
+    if(mode===0){a=Math.floor(Math.random()*90)+10;b=Math.floor(Math.random()*90)+10;answer=a+b;text=a+' + '+b;}
+    else if(mode===1){a=Math.floor(Math.random()*90)+20;b=Math.floor(Math.random()*a);answer=a-b;text=a+' − '+b;}
+    else{a=Math.floor(Math.random()*12)+2;b=Math.floor(Math.random()*9)+2;answer=a*b;text=a+' × '+b;}
+    sumEl.textContent=text;
+    const set=new Set([answer]);
+    while(set.size<4){set.add(Math.max(0,answer+Math.floor(Math.random()*21)-10));}
+    const arr=[...set].sort(()=>Math.random()-0.5);
+    opts.innerHTML='';locked=false;
+    arr.forEach(v=>{const b2=document.createElement('button');b2.type='button';b2.className='opt';b2.textContent=v;b2.addEventListener('click',()=>pick(v,b2));opts.appendChild(b2);});
+  }
+  function submit(v){try{const best=Math.max(v,+(localStorage.getItem(KEY)||0));localStorage.setItem(KEY,String(best));}catch(e){}
+    try{parent.postMessage({type:'mec-score',id:ID,score:v},'*');}catch(e){}}
+  function pick(v,btn){
+    if(!running||locked)return;locked=true;
+    if(v===answer){score++;btn.classList.add('ok');setTimeout(make,180);}
+    else{time=Math.max(0,time-3);btn.classList.add('no');setTimeout(make,320);}
+    scoreEl.textContent='Skor '+score;timeEl.textContent=time+'s';
+  }
+  function start(){
+    time=30;score=0;running=true;restart.hidden=true;scoreEl.textContent='Skor 0';timeEl.textContent='30s';make();
+    clearInterval(timer);
+    timer=setInterval(()=>{time--;timeEl.textContent=Math.max(0,time)+'s';if(time<=0){clearInterval(timer);running=false;submit(score);restart.hidden=false;restart.textContent='Tekrar oyna · '+score+' puan';sumEl.textContent='Süre bitti';opts.innerHTML='';}},1000);
+  }
+  restart.addEventListener('click',start);start();
+})();
+</script>
+</body></html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>İcra Ekibi · Bilet Doğrulama — Medipol MEC</title>
+  <meta name="description" content="İcra Ekibi ve Yönetim Kurulu için QR bilet doğrulama, manuel katılımcı arama ve check-in paneli.">
+  <meta name="theme-color" content="#0A192F">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="crew">
+  <a class="skip-link" href="#main">İçeriğe geç</a>
+  <div class="bg-fx" aria-hidden="true"></div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="wrap site-header__inner">
+      <a class="brand" href="index.html" aria-label="Medipol MEC ana sayfa">
+        <img class="brand__logo" src="assets/logo-icon-256.png" alt="" width="256" height="256"><span class="brand__text">MEDIPOL <b>MEC</b><small>Management &amp; Economics Club</small></span>
+      </a>
+      <nav class="nav" id="primaryNav" aria-label="Ana menü">
+        <a href="index.html#hakkimizda">Kulüp</a>
+        <a href="etkinlikler.html">Etkinlikler</a>
+        <a href="blog.html">Blog</a>
+        <a href="mec-private.html">MEC Private</a>
+        <a href="oyunlar.html">Oyunlar</a>
+        <a href="bilet.html">Biletlerim</a>
+        <a class="nav__cta btn btn--primary btn--sm" href="etkinlikler.html">Bilet al</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn--primary" href="etkinlikler.html">Bilet al
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+        </a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Menüyü aç/kapat">
+          <span class="nav-toggle__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero ekip-hero" style="padding-bottom:24px">
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Konum">
+          <a href="index.html">Ana sayfa</a>
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg>
+          <span aria-current="page">İcra Ekibi paneli</span>
+        </nav>
+        <span class="eyebrow">Operasyon · Bilet doğrulama</span>
+        <h1>Kapıda <span class="grad-text">tek bakış.</span></h1>
+        <p class="page-hero__lead">
+          QR okut veya kodu elle gir. Katılımcının adı, öğrenci numarası, VIP durumu ve giriş
+          statüsü anlık güncellenir. Web ve mobil başvuruları aynı merkezi havuzdan okunur.
+        </p>
+        <div class="page-hero__meta">
+          <span><svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg>Kamera + manuel giriş</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>Rol bazlı erişim</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-qr"></use></svg>Tek kullanımlık bilet</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight" style="padding-top:10px">
+      <div class="wrap">
+        <!-- Rol kapısı -->
+        <div id="roleGate" class="panel role-gate">
+          <div class="panel__head">
+            <h2>Panele giriş</h2>
+            <span class="pill pill--gold pill--dot">Demo rol seçimi</span>
+          </div>
+          <div class="panel__body">
+            <p class="small text-muted" style="margin-bottom:12px">
+              Bu prototipte kimlik doğrulama simüle edilir. Üretimde roller API'den gelir ve
+              yalnızca yetkili hesaplar panele erişebilir.
+            </p>
+            <div class="role-options">
+              <button class="role-option" type="button" data-role="crew">
+                <span class="role-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></span>
+                <span><b>İcra Ekibi</b><span>Bilet doğrulama, check-in ve katılımcı listesi.</span></span>
+              </button>
+              <button class="role-option" type="button" data-role="board">
+                <span class="role-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg></span>
+                <span><b>Yönetim Kurulu</b><span>Tüm panel + CSV dışa aktarma ve raporlama.</span></span>
+              </button>
+              <button class="role-option" type="button" data-role="vip">
+                <span class="role-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg></span>
+                <span><b>MEC Private (VIP)</b><span>Bu panelde yalnızca kendi biletini görürsün.</span></span>
+              </button>
+              <button class="role-option" type="button" data-role="member">
+                <span class="role-icon"><svg class="icon" aria-hidden="true"><use href="#i-ticket"></use></svg></span>
+                <span><b>Standart Üye</b><span>Etkinlik ve bilet işlemleri; panel erişimi yok.</span></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel -->
+        <div id="ekipPanel" hidden>
+          <div class="panel" style="margin-bottom:14px">
+            <div class="panel__head">
+              <div style="display:flex;align-items:center;gap:10px">
+                <h2>Bilet doğrulama</h2>
+                <span class="pill pill--gold" id="roleLabel">İcra Ekibi</span>
+              </div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap">
+                <button class="btn btn--ghost btn--sm" type="button" id="resetDemo">
+                  <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>Demo sıfırla
+                </button>
+                <span id="boardOnly">
+                  <button class="btn btn--ghost btn--sm" type="button" id="exportCsv">
+                    <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>CSV
+                  </button>
+                </span>
+                <button class="btn btn--ghost btn--sm" type="button" id="switchRole">
+                  <svg class="icon" aria-hidden="true"><use href="#i-logout"></use></svg>Rol değiştir
+                </button>
+              </div>
+            </div>
+            <div class="panel__body">
+              <div class="stat-tiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+                <div class="stat-tile"><b data-stat="total">0</b><span>Toplam bilet</span></div>
+                <div class="stat-tile"><b class="gold" data-stat="in">0</b><span>Check-in</span></div>
+                <div class="stat-tile"><b data-stat="pending">0</b><span>Bekleyen</span></div>
+                <div class="stat-tile"><b data-stat="vip">0</b><span>VIP</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ekip-grid">
+            <!-- Tarayıcı -->
+            <div class="panel">
+              <div class="panel__head">
+                <h2>QR tarayıcı</h2>
+                <span class="pill pill--green pill--dot">Kamera</span>
+              </div>
+              <div class="panel__body">
+                <div class="scanner-stage">
+                  <video id="scanVideo" playsinline muted aria-label="QR kamera görüntüsü"></video>
+                  <div class="scan-frame" aria-hidden="true"></div>
+                  <div class="scan-line" aria-hidden="true"></div>
+                  <div class="scanner-idle" id="scannerIdle">
+                    <div>
+                      <svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg>
+                      <p>Kamerayı başlat ve QR kodu çerçeveye getir.<br>Kamera yoksa manuel kod girişini kullan.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="scanner-controls">
+                  <button class="btn btn--primary btn--sm" type="button" id="startCamera">
+                    <svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg>Kamerayı başlat
+                  </button>
+                  <button class="btn btn--ghost btn--sm" type="button" id="stopCamera">Durdur</button>
+                  <button class="btn btn--ghost btn--sm" type="button" id="demoScan">
+                    <svg class="icon" aria-hidden="true"><use href="#i-bolt"></use></svg>Demo QR okut
+                  </button>
+                </div>
+                <form id="manualForm" style="display:flex;gap:8px;margin-top:10px">
+                  <div class="search-box" style="flex:1">
+                    <svg class="icon" aria-hidden="true"><use href="#i-ticket"></use></svg>
+                    <label class="sr-only" for="manualCode">Bilet kodu</label>
+                    <input class="input" id="manualCode" type="text" placeholder="MEC-XXXX-XXXX" autocomplete="off" spellcheck="false">
+                  </div>
+                  <button class="btn btn--primary btn--sm" type="submit">Doğrula</button>
+                </form>
+                <div class="scan-result" id="scanResult" role="status" aria-live="polite">
+                  <div class="scan-result__row"><b>Bekleniyor</b></div>
+                  <p>QR kod okutulduğunda katılımcı bilgisi burada görünür.</p>
+                </div>
+                <p class="form-note" style="margin-top:10px">
+                  Kamera erişimi <strong>https</strong> veya <strong>localhost</strong> üzerinde gerekir.
+                  Dosyayı doğrudan açtıysan (<code>file://</code>) manuel giriş ve demo QR çalışır.
+                </p>
+              </div>
+            </div>
+
+            <!-- Katılımcı listesi -->
+            <div class="panel">
+              <div class="panel__head">
+                <h2>Katılımcılar</h2>
+                <span class="pill" id="checkinRatio">0%</span>
+              </div>
+              <div class="panel__body">
+                <div class="participant-tools">
+                  <div class="search-box">
+                    <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+                    <label class="sr-only" for="participantSearch">Katılımcı ara</label>
+                    <input class="input" id="participantSearch" type="search" placeholder="Ad, numara veya bilet kodu…" autocomplete="off">
+                  </div>
+                </div>
+                <div class="participant-list" id="participantList" aria-live="polite"></div>
+                <p class="form-note" style="margin-top:10px">
+                  Listeden bir katılımcıya dokunarak da giriş onaylayabilirsin. Demo verisi
+                  gerçek kişileri temsil etmez.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-card" style="margin-top:14px">
+            <span class="eyebrow">Akış</span>
+            <ol class="timeline" style="grid-template-columns:repeat(3,minmax(0,1fr));display:grid;gap:16px;margin-top:12px">
+              <li><span class="timeline__step">01</span><div><b>Bilet üretimi</b><p>Web veya mobil başvuru, benzersiz <code>MEC-XXXX-XXXX</code> kodu ve QR üretir.</p></div></li>
+              <li><span class="timeline__step">02</span><div><b>Doğrulama</b><p>İcra Ekibi kodu okutur; kayıt merkezi havuzda aranır.</p></div></li>
+              <li><span class="timeline__step">03</span><div><b>Check-in</b><p>Durum <em>checked-in</em> olur; aynı bilet ikinci kez geçmez.</p></div></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="iletisim">
+    <div class="wrap">
+      <div class="footer-bottom" style="border-top:0;margin-top:0">
+        <span>© <span id="year">2026</span> Medipol MEC · Operasyon paneli (demo)</span>
+        <div class="footer-bottom__links">
+          <a href="index.html">Ana sayfa</a>
+          <a href="etkinlikler.html">Etkinlikler</a>
+          <a href="bilet.html">Biletlerim</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span id="toastText"></span>
+  </div>
+
+  <script src="vendor/qrcode.min.js" defer></script>
+  <script src="vendor/jsQR.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

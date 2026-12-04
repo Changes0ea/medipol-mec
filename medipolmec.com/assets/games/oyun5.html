@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kampüs Whack · MEC</title>
+<style>
+:root{--gold:#D4AF37;--silver:#E2E8F0;--muted:#94A3B8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#16294a,#060f1d 70%);color:var(--silver);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:16px;user-select:none}
+header{width:100%;max-width:400px;display:flex;justify-content:space-between;margin-bottom:12px}
+h1{font-size:14px;margin:0;letter-spacing:.06em;color:var(--gold)}
+.meta{font-size:11px;color:var(--muted);display:flex;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(92vw,390px)}
+.hole{aspect-ratio:1;border-radius:50%;border:1px solid rgba(226,232,240,.12);background:radial-gradient(circle at 50% 65%,#0a1526,#112240);display:grid;place-items:center;overflow:hidden}
+.hole span{font-size:30px;transform:translateY(60px);transition:transform .12s}
+.hole.on span{transform:none}
+.hole.hit{background:radial-gradient(circle at 50% 65%,rgba(212,175,55,.35),#112240)}
+footer{margin-top:14px;font-size:11px;color:var(--muted);text-align:center}
+button{margin-top:12px;padding:10px 18px;border-radius:999px;border:0;background:linear-gradient(135deg,#E8C766,#B8962C);color:#0A192F;font-weight:700;font-size:13px;cursor:pointer}
+</style></head>
+<body>
+<header><h1>KAMPÜS WHACK</h1><div class="meta"><span id="time">20s</span><span id="score">0</span></div></header>
+<div class="grid" id="grid"></div>
+<footer>Doğru hedefe dokun: 🎯 +1 · yanlış hedef −1.</footer>
+<button id="restart" hidden>Tekrar oyna</button>
+<script>
+(function(){
+  const ID='oyun5',KEY='mec.game.'+ID+'.best';
+  const grid=document.getElementById('grid'),timeEl=document.getElementById('time'),scoreEl=document.getElementById('score'),restart=document.getElementById('restart');
+  let active=-1,score=0,time=20,running=false,moleTimer=null,clock=null;
+  const holes=[];
+  for(let i=0;i<9;i++){const b=document.createElement('button');b.type='button';b.className='hole';b.innerHTML='<span>🎯</span>';b.setAttribute('aria-label','Delik '+(i+1));b.addEventListener('click',()=>hit(i));grid.appendChild(b);holes.push(b);}
+  function submit(v){try{const best=Math.max(v,+(localStorage.getItem(KEY)||0));localStorage.setItem(KEY,String(best));}catch(e){}
+    try{parent.postMessage({type:'mec-score',id:ID,score:v},'*');}catch(e){}}
+  function move(){
+    holes.forEach(h=>h.classList.remove('on'));
+    active=Math.floor(Math.random()*9);holes[active].classList.add('on');
+  }
+  function hit(i){
+    if(!running)return;
+    if(i===active){score++;holes[i].classList.add('hit');setTimeout(()=>holes[i].classList.remove('hit'),160);move();}
+    else{score=Math.max(0,score-1);}
+    scoreEl.textContent='Skor '+score;
+  }
+  function start(){
+    score=0;time=20;running=true;restart.hidden=true;scoreEl.textContent='Skor 0';timeEl.textContent='20s';
+    clearInterval(moleTimer);clearInterval(clock);move();
+    moleTimer=setInterval(move,720);
+    clock=setInterval(()=>{time--;timeEl.textContent=Math.max(0,time)+'s';if(time<=0){clearInterval(moleTimer);clearInterval(clock);running=false;holes.forEach(h=>h.classList.remove('on'));submit(score);restart.hidden=false;restart.textContent='Tekrar oyna · '+score+' puan';}},1000);
+  }
+  restart.addEventListener('click',start);start();
+})();
+</script>
+</body></html>

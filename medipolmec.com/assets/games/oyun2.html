@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pitch Match · MEC</title>
+<style>
+:root{--gold:#D4AF37;--silver:#E2E8F0;--muted:#94A3B8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#16294a,#060f1d 70%);color:var(--silver);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:16px;user-select:none}
+header{width:100%;max-width:420px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+h1{font-size:14px;margin:0;letter-spacing:.06em;color:var(--gold)}
+.meta{font-size:11px;color:var(--muted);display:flex;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(92vw,380px)}
+.card{aspect-ratio:.86;border-radius:12px;border:1px solid rgba(226,232,240,.14);background:rgba(17,34,64,.7);display:grid;place-items:center;gap:4px;color:var(--muted);font-size:9px;text-align:center;padding:4px;transition:transform .18s,background .18s}
+.card.open{background:rgba(212,175,55,.14);border-color:rgba(212,175,55,.5);color:var(--silver);font-size:10px}
+.card.done{background:rgba(70,224,168,.12);border-color:rgba(70,224,168,.4);color:#46E0A8}
+.card i{font-style:normal;font-size:20px}
+footer{margin-top:14px;font-size:11px;color:var(--muted);text-align:center}
+button{margin-top:12px;padding:10px 18px;border-radius:999px;border:0;background:linear-gradient(135deg,#E8C766,#B8962C);color:#0A192F;font-weight:700;font-size:13px;cursor:pointer}
+</style></head>
+<body>
+<header><h1>PITCH MATCH</h1><div class="meta"><span id="moves">0 hamle</span><span id="pairs">0/4</span></div></header>
+<div class="grid" id="grid"></div>
+<footer>Yatırımcı–girişimci eşlerini bul. Az hamle, yüksek skor.</footer>
+<button id="restart" hidden>Tekrar oyna</button>
+<script>
+(function(){
+  const ID='oyun2',KEY='mec.game.'+ID+'.best';
+  const pairs=[['🌱','Seed'],['🚀','Series A'],['🏆','IPO'],['💰','Exit']];
+  const grid=document.getElementById('grid'),movesEl=document.getElementById('moves'),pairsEl=document.getElementById('pairs'),restart=document.getElementById('restart');
+  let deck=[],open=[],matched=0,moves=0,lock=false;
+  function build(){
+    deck=pairs.flatMap(([icon,label],i)=>[{k:i,icon,label},{k:i,icon,label}]);
+    for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+  }
+  function render(){
+    grid.innerHTML='';
+    deck.forEach((c,i)=>{
+      const b=document.createElement('button');b.type='button';b.className='card';
+      b.setAttribute('aria-label','Kart '+(i+1));
+      if(c.open||c.done){b.classList.add(c.done?'done':'open');b.innerHTML='<i>'+c.icon+'</i><span>'+c.label+'</span>';}
+      else{b.textContent='MEC';}
+      b.addEventListener('click',()=>flip(i));grid.appendChild(b);
+    });
+    movesEl.textContent=moves+' hamle';pairsEl.textContent=matched+'/4';
+  }
+  function submit(v){try{const best=Math.max(v,+(localStorage.getItem(KEY)||0));localStorage.setItem(KEY,String(best));}catch(e){}
+    try{parent.postMessage({type:'mec-score',id:ID,score:v},'*');}catch(e){}}
+  function flip(i){
+    const c=deck[i];if(lock||c.open||c.done)return;
+    c.open=true;open.push(c);
+    if(open.length===2){
+      moves++;
+      if(open[0].k===open[1].k){open.forEach(x=>{x.done=true;x.open=false;});matched++;open=[];render();
+        if(matched===4){const score=Math.max(1,20-moves);setTimeout(()=>{submit(score);restart.hidden=false;restart.textContent='Tekrar oyna · '+score+' puan';},350);}
+      }else{lock=true;render();setTimeout(()=>{open.forEach(x=>x.open=false);open=[];lock=false;render();},700);}
+    }
+    render();
+  }
+  function start(){build();open=[];matched=0;moves=0;lock=false;restart.hidden=true;render();}
+  restart.addEventListener('click',start);start();
+})();
+</script>
+</body></html>
