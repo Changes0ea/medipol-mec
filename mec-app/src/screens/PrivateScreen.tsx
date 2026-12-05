@@ -4,7 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { colors, fonts, radius, space, type } from "../theme";
 import { Button, Card, Icon, Pill, SectionHead } from "../components/ui";
 import { Screen } from "../components/Screen";
-import { PRIVATE_EARLY, PRIVATE_PERKS, EVENTS } from "../data";
+import { PRIVATE_EARLY, PRIVATE_PERKS } from "../data";
 import { useApp } from "../context/AppContext";
 import type { RootScreenProps } from "../navigation/types";
 
@@ -23,9 +23,9 @@ const STEPS = [
 ];
 
 export default function PrivateScreen({ navigation }: RootScreenProps<"Private">) {
-  const { user, privateApplication } = useApp();
+  const { user, privateApplication, events } = useApp();
   const isVip = user?.role === "VIP" || user?.role === "BOARD";
-  const privateEvents = EVENTS.filter((e) => e.private);
+  const privateEvents = events.filter((e) => e.private);
 
   return (
     <Screen

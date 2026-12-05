@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { CameraView, useCameraPermissions, BarcodeScanningResult } from "expo-camera";
+import * as Haptics from "expo-haptics";
 import { colors, fonts, radius, space, type } from "../theme";
 import { Button, Card, Icon, Pill } from "../components/ui";
 import { Screen } from "../components/Screen";
@@ -12,7 +13,7 @@ import type { RootScreenProps } from "../navigation/types";
  * Bu ekran SADECE mobilde bulunur; web sitesinde QR okutma yoktur.
  */
 export default function ScannerScreen({ navigation }: RootScreenProps<"Scanner">) {
-  const { user, applications } = useApp();
+  const { user, verifyTicket, online } = useApp();
   const [permission, requestPermission] = useCameraPermissions();
   const [scanning, setScanning] = useState(false);
   const [manual, setManual] = useState("");
@@ -25,39 +26,65 @@ export default function ScannerScreen({ navigation }: RootScreenProps<"Scanner">
   const canUsePanel = user?.role === "BOARD" || user?.role === "CREW";
 
   const verify = useCallback(
-    (code: string) => {
+    async (code: string) => {
       const clean = code.trim().toUpperCase();
       if (!clean) {
         setResult({ kind: "error", title: "Kod boş", lines: ["Bilet kodunu gir."] });
         return;
       }
-      const rec = applications.find((a) => a.code.toUpperCase() === clean);
-      if (!rec) {
+
+      setResult({ kind: "warn", title: "Sorgulanıyor…", lines: [clean] });
+
+      try {
+        const res = await verifyTicket(clean);
+        const d = res.data;
+
+        if (res.ok) {
+          setResult({
+            kind: "ok",
+            title: "Giriş onaylandı",
+            lines: [
+              d?.holderName ?? "—",
+              `Öğrenci: ${d?.holderStudentNo ?? "—"}`,
+              d?.isVip ? "MEC Private · VIP" : "Standart Üye",
+              `Bilet: ${d?.ticketCode ?? clean}`,
+            ],
+          });
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+          return;
+        }
+
+        const duplicate = res.result === "already_checked_in";
+        setResult({
+          kind: duplicate ? "warn" : "error",
+          title: res.message || "Doğrulanamadı",
+          lines: d
+            ? [
+                d.holderName,
+                `Öğrenci: ${d.holderStudentNo ?? "—"}`,
+                d.checkedInAt ? `Giriş: ${new Date(d.checkedInAt).toLocaleTimeString("tr-TR")}` : "Giriş kaydı yok",
+              ]
+            : [clean],
+        });
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => undefined);
+      } catch (err) {
         setResult({
           kind: "error",
-          title: "Bilet bulunamadı",
-          lines: [clean, "Bu kod kayıtlı başvurularda yok."],
+          title: "Sunucuya ulaşılamadı",
+          lines: [
+            err instanceof Error ? err.message : "Bağlantı hatası",
+            "QR doğrulama çevrimiçi olmayı gerektirir.",
+          ],
         });
-        return;
       }
-      setResult({
-        kind: "ok",
-        title: "Giriş onaylandı",
-        lines: [
-          rec.name,
-          `Öğrenci: ${rec.department || "—"}`,
-          rec.eventTitle,
-          `Bilet: ${rec.code}`,
-        ],
-      });
     },
-    [applications]
+    [verifyTicket]
   );
 
   const onBarcode = (r: BarcodeScanningResult) => {
     if (!scanning) return;
     setScanning(false);
-    verify(r.data);
+    void verify(r.data);
   };
 
   if (!canUsePanel) {
@@ -90,6 +117,11 @@ export default function ScannerScreen({ navigation }: RootScreenProps<"Scanner">
         <Pill label="Mobil özel" tone="blue" icon="qr" />
         <Pill label="Kamera + manuel" icon="camera" />
         <Pill label={user?.role === "BOARD" ? "Yönetim Kurulu" : "İcra Ekibi"} tone="private" icon="shield" />
+        <Pill
+          label={online ? "Çevrimiçi" : "Çevrimdışı"}
+          tone={online ? "green" : "default"}
+          icon={online ? "globe" : "wifiOff"}
+        />
       </View>
 
       <Card style={{ marginTop: 14, padding: 0, overflow: "hidden" }}>
@@ -136,14 +168,7 @@ export default function ScannerScreen({ navigation }: RootScreenProps<"Scanner">
             variant="ghost"
             size="sm"
             icon="bolt"
-            onPress={() => {
-              const first = applications[0];
-              if (!first) {
-                setResult({ kind: "warn", title: "Kayıt yok", lines: ["Önce bir etkinliğe başvur."] });
-                return;
-              }
-              verify(first.code);
-            }}
+            onPress={() => void verify("DEMO-20240112")}
           />
         </View>
       </Card>
@@ -159,7 +184,7 @@ export default function ScannerScreen({ navigation }: RootScreenProps<"Scanner">
           autoCorrect={false}
           style={styles.input}
         />
-        <Button label="Doğrula" size="sm" onPress={() => verify(manual)} />
+        <Button label="Doğrula" size="sm" loading={false} onPress={() => void verify(manual)} />
       </View>
 
       {result ? (

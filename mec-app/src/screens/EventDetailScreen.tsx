@@ -4,7 +4,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import { colors, fonts, radius, space, type } from "../theme";
 import { Button, Card, Icon, Pill, Progress } from "../components/ui";
 import { Screen } from "../components/Screen";
-import { EVENTS } from "../data";
 import { dateLong, eventState, timeShort } from "../lib/format";
 import { useApp } from "../context/AppContext";
 import type { RootScreenProps } from "../navigation/types";
@@ -24,8 +23,8 @@ function MetaRow({ icon, label, value }: { icon: string; label: string; value: s
 }
 
 export default function EventDetailScreen({ route, navigation }: RootScreenProps<"EventDetail">) {
-  const ev = EVENTS.find((e) => e.slug === route.params.slug) ?? EVENTS[0];
-  const { user, applications } = useApp();
+  const { user, applications, events } = useApp();
+  const ev = events.find((e) => e.slug === route.params.slug) ?? events[0];
   const state = eventState(ev);
   const existing = applications.find((a) => a.eventSlug === ev.slug);
   const filled = ev.seats ? Math.min(100, Math.round((ev.filled / ev.seats) * 100)) : 0;

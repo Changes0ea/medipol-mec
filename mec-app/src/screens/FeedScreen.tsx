@@ -4,7 +4,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { colors, fonts, gradients, radius, shadow, space, type } from "../theme";
 import { Button, Card, Icon, Pill, Progress, SectionHead } from "../components/ui";
 import { IconButton, Screen } from "../components/Screen";
-import { EVENTS, GAMES, PARTNERS, POSTS } from "../data";
+import { GAMES, PARTNERS, POSTS } from "../data";
+import { useApp } from "../context/AppContext";
 import { countdown, dateLong, dateShort, eventState, monthShort, nextEvent, timeShort } from "../lib/format";
 import { useCountdown } from "../context/AppContext";
 import type { TabScreenProps } from "../navigation/types";
@@ -22,9 +23,10 @@ function Stat({ value, label }: { value: string; label: string }) {
 
 export default function FeedScreen({ navigation }: TabScreenProps<"Feed">) {
   const featured = useMemo(() => POSTS[2] ?? POSTS[0], []);
-  const next = useMemo(() => nextEvent(EVENTS), []);
+  const { events, online } = useApp();
+  const next = useMemo(() => nextEvent(events), [events]);
   const cd = useCountdown(next?.date ?? new Date().toISOString());
-  const pastCLevel = EVENTS[0];
+  const pastCLevel = events[0];
 
   return (
     <Screen

@@ -5,15 +5,14 @@ import * as Clipboard from "expo-clipboard";
 import { colors, fonts, radius, space, type } from "../theme";
 import { Button, Icon, Pill, PseudoQR } from "../components/ui";
 import { Screen } from "../components/Screen";
-import { EVENTS } from "../data";
 import { dateLong, timeShort } from "../lib/format";
 import { useApp } from "../context/AppContext";
 import type { RootScreenProps } from "../navigation/types";
 
 export default function TicketScreen({ route, navigation }: RootScreenProps<"Ticket">) {
-  const { applications, cancelApplication } = useApp();
+  const { applications, cancelApplication, events } = useApp();
   const app = applications.find((a) => a.code === route.params.code);
-  const ev = EVENTS.find((e) => e.slug === app?.eventSlug);
+  const ev = events.find((e) => e.slug === app?.eventSlug);
 
   if (!app) {
     return (

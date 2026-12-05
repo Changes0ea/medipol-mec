@@ -4,7 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { colors, fonts, radius, space, type } from "../theme";
 import { Button, Card, EmptyState, Icon, Pill, Progress } from "../components/ui";
 import { IconButton, Screen } from "../components/Screen";
-import { EVENTS } from "../data";
+import { useApp } from "../context/AppContext";
 import {
   dateLong,
   eventState,
@@ -69,12 +69,13 @@ function EventRow({ ev, onPress }: { ev: MecEvent; onPress: () => void }) {
 export default function EventsScreen({ navigation }: TabScreenProps<"Events">) {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("Yaklaşan");
   const [query, setQuery] = useState("");
-  const next = useMemo(() => nextEvent(EVENTS), []);
+  const { events, online } = useApp();
+  const next = useMemo(() => nextEvent(events), [events]);
   const cd = useCountdown(next?.date ?? new Date().toISOString());
 
   const items = useMemo(() => {
     const q = normalize(query);
-    const filtered = sortedEvents(EVENTS).filter((ev) => {
+    const filtered = sortedEvents(events).filter((ev) => {
       const state = eventState(ev);
       if (filter === "Yaklaşan" && state === "past") return false;
       if (filter === "Geçmiş" && state !== "past") return false;
@@ -91,7 +92,7 @@ export default function EventsScreen({ navigation }: TabScreenProps<"Events">) {
       const diff = new Date(a.date).getTime() - new Date(b.date).getTime();
       return ap ? -diff : diff;
     });
-  }, [filter, query]);
+  }, [filter, query, events]);
 
   const header = (
     <View>

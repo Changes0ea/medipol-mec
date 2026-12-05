@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { colors, fonts, radius, space, type } from "../theme";
 import { Button, Field, Icon, Pill } from "../components/ui";
 import { Screen } from "../components/Screen";
-import { EVENTS } from "../data";
+
 import { isValidEmail, isValidPhone, timeShort, dateLong } from "../lib/format";
 import { useApp } from "../context/AppContext";
 import type { RootScreenProps } from "../navigation/types";
@@ -11,8 +11,8 @@ import type { RootScreenProps } from "../navigation/types";
 type Errors = Partial<Record<"name" | "email" | "phone" | "department" | "kvkk", string>>;
 
 export default function ApplyScreen({ route, navigation }: RootScreenProps<"Apply">) {
-  const ev = EVENTS.find((e) => e.slug === route.params.slug) ?? EVENTS[0];
-  const { user, submitApplication } = useApp();
+  const { user, submitApplication, events } = useApp();
+  const ev = events.find((e) => e.slug === route.params.slug) ?? events[0];
   const [name, setName] = useState(user?.name ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
   const [phone, setPhone] = useState("");
@@ -37,21 +37,25 @@ export default function ApplyScreen({ route, navigation }: RootScreenProps<"Appl
     return Object.keys(next).length === 0;
   };
 
-  const onSubmit = () => {
+  const onSubmit = async () => {
     if (!validate()) return;
     setBusy(true);
-    const record = submitApplication({
-      eventSlug: ev.slug,
-      eventTitle: ev.title,
-      name: name.trim(),
-      email: email.trim(),
-      phone: phone.trim(),
-      department: department.trim(),
-    });
-    setTimeout(() => {
-      setBusy(false);
+    try {
+      const record = await submitApplication({
+        eventSlug: ev.slug,
+        eventTitle: ev.title,
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        department: department.trim(),
+      });
       navigation.replace("Ticket", { code: record.code });
-    }, 450);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Başvuru gönderilemedi.";
+      Alert.alert("Başvuru tamamlanamadı", message);
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (

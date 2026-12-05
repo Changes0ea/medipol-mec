@@ -7,6 +7,7 @@ import { IconButton, Screen } from "../components/Screen";
 import { EVENTS, POSTS } from "../data";
 import { dateLong, timeShort } from "../lib/format";
 import { useApp } from "../context/AppContext";
+import { getBaseHint, setBase as persistBase } from "../lib/api";
 import type { TabScreenProps } from "../navigation/types";
 
 const ROLE_LABEL: Record<string, string> = {
@@ -26,8 +27,32 @@ export default function ProfileScreen({ navigation }: TabScreenProps<"Profile">)
     signOut,
     upgradeToVip,
     setDemoRole,
+    online,
+    refresh,
   } = useApp();
   const [notifications, setNotifications] = useState(true);
+
+  const editServer = () => {
+    if (!Alert.prompt) {
+      Alert.alert(
+        "Sunucu adresi",
+        "Bu sürümde adres yalnızca iOS'ta düzenlenebilir. Android'de uygulamayı EXPO_PUBLIC_API_URL ile derle."
+      );
+      return;
+    }
+    Alert.prompt(
+      "Sunucu adresi",
+      "API adresini gir (örn. https://api.medipolmec.com). Boş bırakırsan varsayılana döner.",
+      async (value) => {
+        const clean = (value ?? "").trim();
+        await persistBase(clean.length ? clean : null);
+        void refresh();
+        Alert.alert("Kaydedildi", "Sunucu adresi güncellendi.");
+      },
+      "plain-text",
+      getBaseHint()
+    );
+  };
 
   if (!user) {
     return (
@@ -93,6 +118,15 @@ export default function ProfileScreen({ navigation }: TabScreenProps<"Profile">)
           </View>
         </View>
       </LinearGradient>
+
+      <View style={{ flexDirection: "row", gap: 7, flexWrap: "wrap", marginTop: 10 }}>
+        <Pill
+          label={online ? "Sunucuya bağlı" : "Çevrimdışı"}
+          tone={online ? "green" : "default"}
+          icon={online ? "globe" : "wifiOff"}
+        />
+        <Pill label={getBaseHint()} icon="layers" />
+      </View>
 
       <View style={styles.statsRow}>
         <View style={styles.statBox}>
@@ -254,6 +288,23 @@ export default function ProfileScreen({ navigation }: TabScreenProps<"Profile">)
             <Text style={type.tiny}>10 oyun · 28 MB · indirildi</Text>
           </View>
           <Pill label="Hazır" tone="green" />
+        </View>
+        <View style={styles.settingRow}>
+          <Icon name="globe" size={16} color={colors.blueSoft} />
+          <View style={{ flex: 1 }}>
+            <Text style={[type.body, { color: colors.textSoft }]}>Sunucu adresi</Text>
+            <Text style={type.tiny} numberOfLines={1}>{getBaseHint()}</Text>
+          </View>
+          <Pressable onPress={editServer} hitSlop={8}>
+            <Text style={[type.tiny, { color: colors.blueSoft }]}>Değiştir</Text>
+          </Pressable>
+        </View>
+        <View style={styles.settingRow}>
+          <Icon name="refresh" size={16} color={colors.blueSoft} />
+          <Text style={[type.body, { flex: 1, color: colors.textSoft }]}>Verileri yenile</Text>
+          <Pressable onPress={() => void refresh()} hitSlop={8}>
+            <Text style={[type.tiny, { color: colors.blueSoft }]}>Şimdi</Text>
+          </Pressable>
         </View>
         <View style={styles.settingRow}>
           <Icon name="shield" size={16} color={colors.blueSoft} />

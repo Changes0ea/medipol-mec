@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { env } from "../env";
-import { queryOne } from "../db";
+import { queryOne, withTransaction } from "../db";
 import { ApiError } from "../http";
 import { loadActor, AuthenticatedRequest } from "../rbac";
 
@@ -64,6 +64,79 @@ authRouter.post("/login", async (req: Request, res: Response, next: NextFunction
         fullName: user.full_name,
         studentNo: user.student_no,
         department: user.department,
+      },
+      roles: actor.roles,
+      capabilities: actor.capabilities,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/** POST /api/auth/register — öğrenci kaydı, MEMBER rolü ile. */
+authRouter.post("/register", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const body = z
+      .object({
+        email: z.string().email(),
+        password: z.string().min(8),
+        fullName: z.string().min(2),
+        studentNo: z.string().min(5).optional(),
+        department: z.string().optional(),
+        kvkk: z.literal(true),
+      })
+      .parse(req.body);
+
+    const email = body.email.toLowerCase();
+
+    const existing = await queryOne<{ id: string }>(`select id from users where email = $1`, [email]);
+    if (existing) {
+      throw new ApiError(409, "EMAIL_TAKEN", "Bu e-posta zaten kayıtlı.");
+    }
+
+    const hash = await bcrypt.hash(body.password, 12);
+
+    const created = await withTransaction(async (client) => {
+      const { rows } = await client.query(
+        `insert into users (email, password_hash, full_name, student_no, department, email_verified)
+         values ($1,$2,$3,$4,$5,true)
+         returning id, email, full_name, student_no, department`,
+        [email, hash, body.fullName, body.studentNo ?? null, body.department ?? null]
+      );
+      const user = rows[0];
+
+      // Yeni kayıt her zaman standart üye
+      await client.query(
+        `insert into user_roles (user_id, role) values ($1, 'MEMBER')
+         on conflict (user_id, role) do nothing`,
+        [user.id]
+      );
+
+      await client.query(
+        `insert into audit_logs (actor_id, action, entity, entity_id, meta)
+         values ($1::uuid,'user.register','user',$1::text,$2::jsonb)`,
+        [user.id, JSON.stringify({ source: "mobile" })]
+      );
+
+      return user;
+    });
+
+    const token = jwt.sign(
+      { sub: created.id, email: created.email },
+      env.jwtSecret,
+      { expiresIn: env.jwtExpiresIn as jwt.SignOptions["expiresIn"] }
+    );
+
+    const actor = await loadActor(created.id);
+
+    res.status(201).json({
+      token,
+      user: {
+        id: created.id,
+        email: created.email,
+        fullName: created.full_name,
+        studentNo: created.student_no,
+        department: created.department,
       },
       roles: actor.roles,
       capabilities: actor.capabilities,
