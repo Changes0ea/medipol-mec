@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Etkinlikler &amp; Arşiv — Medipol MEC</title>
+  <meta name="description" content="MECTalks C-Level'25, Liderlikte ve Ekonomide Kadın, Pazarlama Zirvesi, Pin Drinks Case Challenge ve sosyal etki projeleri. Başvur, QR biletini al.">
+  <meta name="theme-color" content="#0A192F">
+  <link rel="canonical" href="https://medipolmec.com/etkinlikler.html">
+  <meta property="og:title" content="Etkinlik Takvimi ve Arşiv — Medipol MEC">
+  <meta property="og:description" content="Gerçek etkinlik arşivi, konuşmacılar, sponsorlar ve SKA rozetleri. QR biletli başvuru.">
+  <meta property="og:image" content="assets/img/ig-c-level-26.jpg">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="events">
+  <a class="skip-link" href="#main">İçeriğe geç</a>
+  <div class="bg-fx" aria-hidden="true"></div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="wrap site-header__inner">
+      <a class="brand" href="index.html" aria-label="Medipol MEC ana sayfa">
+        <img class="brand__logo" src="assets/logo-icon-256.png" alt="" width="256" height="256"><span class="brand__text">MEDIPOL <b>MEC</b><small>Management &amp; Economics Club</small></span>
+      </a>
+      <nav class="nav" id="primaryNav" aria-label="Ana menü">
+        <a href="index.html#hakkimizda">Kulüp</a>
+        <a href="etkinlikler.html">Etkinlikler</a>
+        <a href="blog.html">Blog</a>
+        <a href="mec-private.html">MEC Private</a>
+        <a href="bilet.html">Biletlerim</a>
+        <a class="nav__cta btn btn--primary btn--sm" href="#eventsGrid">Bilet al</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn--primary" href="#eventsGrid">Bilet al
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+        </a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Menüyü aç/kapat">
+          <span class="nav-toggle__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Konum">
+          <a href="index.html">Ana sayfa</a>
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg>
+          <span aria-current="page">Etkinlikler</span>
+        </nav>
+        <span class="eyebrow">Takvim · 2025–2027</span>
+        <h1>Sahneden sahaya,<br><span class="grad-text">tek bir arşiv.</span></h1>
+        <p class="page-hero__lead">
+          C-Level zirvelerinden vaka yarışmalarına, sosyal etki projelerinden kariyer
+          söyleşilerine. Kulübün gerçek etkinlik arşivi; konuşmacılar, sponsorlar ve
+          Sürdürülebilir Kalkınma Amaçları rozetleriyle birlikte.
+        </p>
+        <div class="page-hero__meta">
+          <span><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>11 kayıt · 9 geçmiş etkinlik</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg>24+ konuşmacı</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-qr"></use></svg>QR bilet · anında üretim</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight" aria-labelledby="listTitle">
+      <div class="wrap">
+        <div class="toolbar">
+          <div class="chips" id="eventFilters" role="group" aria-label="Etkinlik filtreleri"></div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <span class="result-count" id="eventCount" aria-live="polite">—</span>
+            <div class="search-box">
+              <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+              <label class="sr-only" for="eventSearch">Etkinlik ara</label>
+              <input class="input" id="eventSearch" type="search" placeholder="Etkinlik, konuşmacı veya konu ara…" autocomplete="off">
+            </div>
+          </div>
+        </div>
+
+        <h2 class="sr-only" id="listTitle">Etkinlik listesi</h2>
+        <div class="events-grid" id="eventsGrid" aria-live="polite"></div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:22px">
+          <p class="small text-muted" style="max-width:70ch">
+            Geçmiş etkinlik kayıtları arşiv olarak listelenir. Gelecek etkinliklerde başvuru
+            merkezi havuza yazılır; aynı öğrenci numarasıyla mükerrer bilet oluşturulmaz.
+          </p>
+          <a class="btn btn--ghost btn--sm" href="admin/index.html">Personel paneli
+            <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight">
+      <div class="wrap">
+        <div class="cta-band reveal">
+          <div>
+            <span class="eyebrow">Operasyon</span>
+            <h2>QR bilet, tek merkezde.</h2>
+            <p>
+              Web'den veya mobil uygulamadan başvuran herkes aynı havuza düşer. İcra Ekibi
+              panelinde kamera ile QR okutulur; ad, öğrenci numarası, VIP durumu ve giriş
+              statüsü anlık güncellenir.
+            </p>
+          </div>
+          <div style="display:grid;gap:10px">
+            <a class="btn btn--primary btn--block" href="admin/index.html">Personel paneli
+              <svg class="icon" aria-hidden="true"><use href="#i-qr"></use></svg>
+            </a>
+            <a class="btn btn--ghost btn--block" href="bilet.html">Oluşturduğum biletler</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight" id="sss" aria-labelledby="faqTitle">
+      <div class="wrap" style="max-width:900px">
+        <div class="sec-head reveal">
+          <div>
+            <span class="eyebrow">Sıkça sorulanlar</span>
+            <h2 class="sec-head__title" id="faqTitle">Aklında kalan olmasın.</h2>
+          </div>
+        </div>
+        <div class="accordion reveal">
+          <details>
+            <summary>Etkinlikler ücretli mi?</summary>
+            <p>Kulüp etkinliklerinin büyük bölümü ücretsizdir ve katılım belgesi verilir. 1B1N gibi bağış temelli etkinliklerde model etkinlik kartında belirtilir.</p>
+          </details>
+          <details>
+            <summary>QR biletim nerede?</summary>
+            <p>Başvuru sonrası bilet ekranda gösterilir; ayrıca <a href="bilet.html">Biletlerim</a> sayfasında saklanır. Bilet kodu ve QR, İcra Ekibi panelinde doğrulanır.</p>
+          </details>
+          <details>
+            <summary>Web'den başvuranlar mobil uygulamayı indirmek zorunda mı?</summary>
+            <p>Hayır. Web başvurusu aynı merkezi havuza yazılır ve aynı QR bilet üretilir. Mobil uygulama yalnızca hatırlatma ve çevrimdışı erişim avantajı sağlar.</p>
+          </details>
+          <details>
+            <summary>MEC Private etkinliklerine kimler katılabilir?</summary>
+            <p>Kapalı masalar ve kapalı oturumlar yalnızca MEC Private üyelerine açıktır. Başvuru ve dönemlik değerlendirme süreci <a href="mec-private.html">Private sayfasında</a>.</p>
+          </details>
+          <details>
+            <summary>Katılamazsam ne olur?</summary>
+            <p>Etkinlikten en az 24 saat önce <a href="mailto:info@medipolmec.com">info@medipolmec.com</a> adresine yaz. Kontenjan yedek listesindeki sıradaki öğrenciye açılır.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="iletisim">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="Medipol MEC ana sayfa">
+            <img class="brand__logo" src="assets/logo-icon-256.png" alt="" width="256" height="256"><span class="brand__text">MEDIPOL <b>MEC</b><small>Management &amp; Economics Club</small></span>
+          </a>
+          <p>İstanbul Medipol Üniversitesi Management and Economics Club. İş dünyası ile öğrenci arasında köprü.</p>
+          <div class="footer-social">
+            <a href="https://linkedin.com/company/medipolmec" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="#i-linkedin"></use></svg></a>
+            <a href="https://instagram.com/medipolmec" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="#i-instagram"></use></svg></a>
+            <a href="mailto:info@medipolmec.com" aria-label="E-posta"><svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Kulüp</h4>
+          <ul>
+            <li><a href="index.html#hakkimizda">Hakkımızda</a></li>
+            <li><a href="etkinlikler.html">Etkinlik arşivi</a></li>
+            <li><a href="blog.html">MEC Journal</a></li>
+            <li><a href="mec-private.html">MEC Private</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Operasyon</h4>
+          <ul>
+            <li><a href="etkinlikler.html">QR bilet oluştur</a></li>
+            <li><a href="bilet.html">Biletlerim</a></li>
+            <li><a href="admin/index.html">Personel paneli</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>İletişim</h4>
+          <ul>
+            <li><a href="mailto:info@medipolmec.com">info@medipolmec.com</a></li>
+            <li><a href="mailto:private@medipolmec.com">private@medipolmec.com</a></li>
+            <li><a href="https://maps.google.com/?q=Istanbul+Medipol+University+South+Campus" target="_blank" rel="noopener noreferrer">Güney Kampüs, Beykoz</a></li>
+            <li><a href="index.html#iletisim">Basın kiti</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-watermark" aria-hidden="true">MEC</div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> Medipol MEC. Tüm hakları saklıdır.</span>
+        <div class="footer-bottom__links">
+          <a href="#">KVKK Aydınlatma Metni</a>
+          <a href="#">Çerez Politikası</a>
+          <a href="#sss">Sıkça sorulanlar</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span id="toastText"></span>
+  </div>
+
+  <script src="vendor/qrcode.min.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
