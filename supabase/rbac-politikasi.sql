@@ -1,0 +1,91 @@
+-- =============================================================================
+--  Medipol MEC — Yetki (RBAC) politikaları ve politika testi DEĞİL
+--  Bu dosya, sistemin *neden* bu şekilde davrandığını açıklayan referanstır.
+--  Gerçek uygulama: supabase/schema.sql + backend/src/rbac.ts
+-- =============================================================================
+
+-- -----------------------------------------------------------------------------
+-- 1. YETENEK (capability) KATALOĞU
+-- -----------------------------------------------------------------------------
+--   event.apply          etkinliğe başvuru
+--   event.apply_early    VIP erken erişim penceresinde başvuru
+--   event.read_all       taslak/onay bekleyen etkinlikleri görme
+--   event.write          etkinlik oluşturma/düzenleme
+--   event.publish        etkinliği yayına alma (onay)
+--   event.delete         etkinlik silme
+--   ticket.view_own      kendi biletini görme
+--   ticket.scan          QR doğrulama + check-in
+--   ticket.revoke        yanlış girişi geri alma
+--   post.write           blog yazısı oluşturma/düzenleme
+--   post.submit          onaya gönderme
+--   post.publish         onaylama ve yayınlama
+--   post.delete          silme
+--   reel.write           reels başlık/açıklama düzenleme
+--   reel.publish         reels yayınlama
+--   reel.delete          reels silme
+--   drive.manage         Drive klasörü, senkron, kuyruk yönetimi
+--   role.assign_member   MEMBER/VIP/CREW atama
+--   role.assign_any      MANAGER/SUPER_ADMIN dahil her rolü atama
+--   stats.read_event     tek etkinlik istatistiği
+--   stats.read_all       tüm sistem istatistikleri
+--   audit.read           denetim kaydı
+--   private.access       MEC Private alanı
+--   settings.write       sistem ayarları
+
+-- -----------------------------------------------------------------------------
+-- 2. ROL → YETENEK MATRİSİ (özet)
+-- -----------------------------------------------------------------------------
+--  Yetenek              MEMBER  VIP   CREW  MANAGER  SUPER_ADMIN
+--  event.apply            ✓      ✓     ✓      ✓          ✓
+--  event.apply_early      –      ✓     –      ✓          ✓
+--  ticket.scan            –      –     ✓      ✓          ✓
+--  ticket.revoke          –      –     ✓      ✓          ✓
+--  event.write            –      –     ✓      ✓          ✓
+--  event.publish          –      –     –      ✓          ✓
+--  event.delete           –      –     –      ✓          ✓
+--  post.write             –      –     ✓      ✓          ✓
+--  post.publish           –      –     –      ✓          ✓
+--  post.delete            –      –     –      ✓          ✓
+--  reel.write             –      –     ✓      ✓          ✓
+--  reel.publish           –      –     –      ✓          ✓
+--  reel.delete            –      –     –      ✓          ✓
+--  drive.manage           –      –     –      ✓          ✓
+--  role.assign_member     –      –     –      ✓          ✓
+--  role.assign_any        –      –     –      –          ✓
+--  stats.read_event       –      –     ✓      ✓          ✓
+--  stats.read_all         –      –     –      ✓          ✓
+--  audit.read             –      –     –      ✓          ✓
+--  settings.write         –      –     –      –          ✓
+--
+--  Not: MANAGER, CREW ve VIP/MEMBER yeteneklerini devralır (backend/src/rbac.ts
+--  INHERITS). SUPER_ADMIN tüm rolleri devralır.
+
+-- -----------------------------------------------------------------------------
+-- 3. KRİTİK İŞ KURALLARI
+-- -----------------------------------------------------------------------------
+--  3.1 Onay mekanizması
+--      CREW içerik oluşturur → status='pending'
+--      MANAGER/SUPER_ADMIN publish eder → status='published', approved_by/at dolar
+--      Yayındaki içerik CREW tarafından düzenlenirse onay sıfırlanır (tekrar pending).
+--
+--  3.2 Fiyat/rol yükseltme koruması
+--      MANAGER yalnızca MEMBER/VIP/CREW atayabilir.
+--      MANAGER/SUPER_ADMIN rolü atamaya çalışırsa API 403 ROLE_ESCALATION döner.
+--      Hiç kimse kendi SUPER_ADMIN rolünü kaldıramaz (SELF_DEMOTION).
+--      Son SUPER_ADMIN kaldırılamaz (LAST_SUPER_ADMIN).
+--
+--  3.3 Bilet güvenliği
+--      QR yükü = HMAC-SHA256(ticket_code|event_id, TICKET_SECRET)
+--      Doğrulama sunucuda yapılır; istemci yalnızca kodu taşır.
+--      Aynı bilet ikinci kez geçmez → 409 already_checked_in
+--      Her deneme checkin_logs'a yazılır (ok / denied).
+--
+--  3.4 Kontenjan
+--      register_for_event() etkinlik satırını FOR UPDATE ile kilitler.
+--      Kapasite doluysa status='waitlist' + waitlist_rank atanır.
+--      İptalde promote_waitlist() sıradaki kişiyi confirmed yapar.
+--
+--  3.5 Drive otomasyonu
+--      Video yalnızca MANAGER/SUPER_ADMIN onayıyla yayına girer
+--      (REEL_AUTO_PUBLISH=true ise otomatik).
+--      İcra Ekibi başlık/açıklama düzenler ama yayınlayamaz.

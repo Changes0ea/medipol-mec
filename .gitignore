@@ -36,3 +36,9 @@ desktop.ini
 tools/node_modules/
 tools/img/node_modules/
 tools/fetch/
+
+# Backend
+backend/node_modules/
+backend/dist/
+backend/.env
+backend/var/
