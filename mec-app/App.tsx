@@ -1,6 +1,7 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
+import * as SplashScreen from "expo-splash-screen";
 import { View, ActivityIndicator, StyleSheet } from "react-native";
 import { NavigationContainer, DarkTheme } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -11,6 +12,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AppProvider, useApp } from "./src/context/AppContext";
 import { colors, fonts } from "./src/theme";
 import { Icon } from "./src/components/ui";
+import LaunchSplash from "./src/components/LaunchSplash";
 import type { RootStackParamList, TabParamList } from "./src/navigation/types";
 
 import FeedScreen from "./src/screens/FeedScreen";
@@ -31,6 +33,11 @@ import ScannerScreen from "./src/screens/ScannerScreen";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
+
+// Açılış animasyonu ilk karesini çizene kadar yerel splash ekranda kalsın.
+SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+const SPLASH_HARD_CAP_MS = 12000;
 
 const TAB_ICON: Record<keyof TabParamList, string> = {
   Feed: "home",
@@ -76,59 +83,84 @@ function Tabs() {
 
 function Root() {
   const { ready } = useApp();
-  if (!ready) {
-    return (
-      <View style={styles.boot}>
-        <ActivityIndicator color={colors.blue} />
-      </View>
-    );
-  }
+  const [splashDone, setSplashDone] = useState(false);
+
+  // Güvenlik ağı: video veya hazırlık takılırsa splash'i yine de kapat.
+  useEffect(() => {
+    const timer = setTimeout(() => setSplashDone(true), SPLASH_HARD_CAP_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const hideNativeSplash = () => {
+    SplashScreen.hideAsync().catch(() => undefined);
+  };
+
   return (
-    <NavigationContainer
-      theme={{
-        ...DarkTheme,
-        colors: {
-          ...DarkTheme.colors,
-          background: colors.bg,
-          card: colors.panel,
-          text: colors.text,
-          border: colors.line,
-          primary: colors.blue,
-        },
-      }}
-    >
-      <Stack.Navigator
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.bg },
-          animation: "slide_from_right",
-        }}
-      >
-        <Stack.Screen name="Tabs" component={Tabs} />
-        <Stack.Screen name="PostDetail" component={PostDetailScreen} />
-        <Stack.Screen name="EventDetail" component={EventDetailScreen} />
-        <Stack.Screen
-          name="Apply"
-          component={ApplyScreen}
-          options={{ presentation: "modal", animation: "slide_from_bottom" }}
+    <View style={styles.root}>
+      {ready ? (
+        <NavigationContainer
+          theme={{
+            ...DarkTheme,
+            colors: {
+              ...DarkTheme.colors,
+              background: colors.bg,
+              card: colors.panel,
+              text: colors.text,
+              border: colors.line,
+              primary: colors.blue,
+            },
+          }}
+        >
+          <Stack.Navigator
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: colors.bg },
+              animation: "slide_from_right",
+            }}
+          >
+            <Stack.Screen name="Tabs" component={Tabs} />
+            <Stack.Screen name="PostDetail" component={PostDetailScreen} />
+            <Stack.Screen name="EventDetail" component={EventDetailScreen} />
+            <Stack.Screen
+              name="Apply"
+              component={ApplyScreen}
+              options={{ presentation: "modal", animation: "slide_from_bottom" }}
+            />
+            <Stack.Screen
+              name="Ticket"
+              component={TicketScreen}
+              options={{ presentation: "modal", animation: "slide_from_bottom" }}
+            />
+            <Stack.Screen name="GamePlay" component={GamePlayScreen} />
+            <Stack.Screen name="Private" component={PrivateScreen} />
+            <Stack.Screen name="PrivateApply" component={PrivateApplyScreen} />
+            <Stack.Screen name="Saved" component={SavedScreen} />
+            <Stack.Screen
+              name="Scanner"
+              component={ScannerScreen}
+              options={{ presentation: "modal" }}
+            />
+            <Stack.Screen
+              name="Auth"
+              component={AuthScreen}
+              options={{ presentation: "modal", animation: "slide_from_bottom" }}
+            />
+          </Stack.Navigator>
+        </NavigationContainer>
+      ) : (
+        <View style={styles.boot}>
+          <ActivityIndicator color={colors.blue} />
+        </View>
+      )}
+
+      {!splashDone ? (
+        <LaunchSplash
+          waitFor={!ready}
+          onFirstFrame={hideNativeSplash}
+          onDone={() => setSplashDone(true)}
         />
-        <Stack.Screen
-          name="Ticket"
-          component={TicketScreen}
-          options={{ presentation: "modal", animation: "slide_from_bottom" }}
-        />
-        <Stack.Screen name="GamePlay" component={GamePlayScreen} />
-        <Stack.Screen name="Private" component={PrivateScreen} />
-        <Stack.Screen name="PrivateApply" component={PrivateApplyScreen} />
-        <Stack.Screen name="Saved" component={SavedScreen} />
-        <Stack.Screen name="Scanner" component={ScannerScreen} options={{ presentation: "modal" }} />
-        <Stack.Screen
-          name="Auth"
-          component={AuthScreen}
-          options={{ presentation: "modal", animation: "slide_from_bottom" }}
-        />
-      </Stack.Navigator>
-    </NavigationContainer>
+      ) : null}
+    </View>
   );
 }
 
@@ -144,7 +176,11 @@ export default function App() {
   });
 
   useEffect(() => {
-    // StatusBar rengi tema ile eşlenir.
+    // Fontlar bir sorun nedeniyle yüklenemezse yerel splash ekranda kalmasın.
+    const timer = setTimeout(() => {
+      SplashScreen.hideAsync().catch(() => undefined);
+    }, 4000);
+    return () => clearTimeout(timer);
   }, []);
 
   if (!fontsLoaded) {
@@ -168,6 +204,10 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: colors.bg,
+  },
   boot: {
     flex: 1,
     backgroundColor: colors.bg,

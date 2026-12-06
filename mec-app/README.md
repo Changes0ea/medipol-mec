@@ -50,6 +50,21 @@ src/
 └── screens/              # 15 ekran
 ```
 
+## Açılış animasyonu
+
+`assets/splash/launch.mp4` (1080×1920, 3.6 sn, sessiz H.264) uygulama açılırken
+tam ekran oynatılır (`src/components/LaunchSplash.tsx`, `expo-video`).
+
+- Yerel splash, videonun **ilk karesi çizilene kadar** ekranda kalır (`expo-splash-screen`);
+  böylece beyaz/siyah parlama olmaz.
+- Video sessiz, tek seferlik, `cover` yerleşimle oynar; dokununca atlanır.
+- Bitince 420 ms fade ile uygulamaya geçer.
+- Video oynatılamazsa 9 sn, genel güvenlik ağı 12 sn sonra devam eder.
+- `app.json` → `expo-splash-screen` eklentisi `#04070F` zemin + logo kullanır;
+  `expo-video` arka plan oynatma/PiP kapalıdır.
+
+Videoyu değiştirmek için aynı yola yeni bir MP4 koyup sürümü artırın; kod değişmez.
+
 ## Tasarım
 
 - Palet: `#04070F` zemin, `#2F6BFF` ana aksiyon, `#7FB4FF` ikincil, `#46E0A8` onay
