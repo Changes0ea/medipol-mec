@@ -157,7 +157,11 @@ function Root() {
         <LaunchSplash
           waitFor={!ready}
           onFirstFrame={hideNativeSplash}
-          onDone={() => setSplashDone(true)}
+          onDone={() => {
+            // Kullanıcı videoyu ilk kareden önce atlarsa yerel splash de kapansın.
+            hideNativeSplash();
+            setSplashDone(true);
+          }}
         />
       ) : null}
     </View>
