@@ -4,21 +4,21 @@ Uygulama GitHub'ın ücretsiz macOS sunucusunda **imzasız** olarak derlendi; se
 Windows'ta **Sideloadly** ile kendi Apple ID'nle imzalayıp telefona yüklersin.
 Apple Developer Program üyeliği gerekmez.
 
-> **Güncel IPA:** [v1.3.0 sürümü](https://github.com/Changes0ea/medipol-mec/releases/tag/v1.3.0)
-> — `MedipolMEC-unsigned.ipa` · 14,7 MB · SHA-256 `66c73891…f638`
+> **Güncel IPA:** [v1.3.1 sürümü](https://github.com/Changes0ea/medipol-mec/releases/tag/v1.3.1)
+> — `MedipolMEC-unsigned.ipa` · 17,3 MB · SHA-256 `66807c4d…8ad4`
 
 ---
 
 ## A) IPA'yı indir
 
-1. https://github.com/Changes0ea/medipol-mec/releases/tag/v1.3.0 adresini aç
+1. https://github.com/Changes0ea/medipol-mec/releases/tag/v1.3.1 adresini aç
    (depo private olduğu için GitHub oturumun açık olmalı).
 2. **Assets** altından `MedipolMEC-unsigned.ipa` dosyasını indir.
 3. İsteğe bağlı doğrulama (PowerShell):
 
    ```powershell
    Get-FileHash .\MedipolMEC-unsigned.ipa -Algorithm SHA256
-   # 66C73891037F83FA49B4052D668FCBD0F486FB32E4B4C21F127E41AF7508F638
+   # 66807C4DD5C27C7400325770FC66CD1F54770F6ACD826D5DE28A778592EA8AD4
    ```
 
 IPA'yı yeniden üretmek istersen: **Actions → iOS IPA → Run workflow**.
