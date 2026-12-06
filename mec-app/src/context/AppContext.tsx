@@ -343,7 +343,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // 1) API varsa merkezi havuza yaz
       if (online && ev?.id && !ev.id.startsWith("evt-")) {
         try {
-          const res = await api.registerForEvent(ev.id, {
+          const res = await api.registerForEvent(ev.slug, {
             fullName: input.name,
             email: input.email,
             phone: input.phone,

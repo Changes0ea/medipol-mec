@@ -1,5 +1,3 @@
-import { Platform } from "react-native";
-
 /**
  * API adresi.
  * - EXPO_PUBLIC_API_URL verilmişse onu kullanır (üretim).
@@ -8,12 +6,11 @@ import { Platform } from "react-native";
  */
 const fromEnv = process.env.EXPO_PUBLIC_API_URL?.trim();
 
+/** Üretim API'si. Yerel geliştirme için EXPO_PUBLIC_API_URL ile ezilebilir. */
 export const API_BASE =
   fromEnv && fromEnv.length > 0
     ? fromEnv.replace(/\/$/, "")
-    : Platform.OS === "android"
-    ? "http://10.0.2.2:4000"
-    : "http://localhost:4000";
+    : "https://medipolmec.com.tr";
 
 /** API erişilemezse uygulama çevrimdışı moda düşer. */
 export const API_TIMEOUT_MS = 8000;

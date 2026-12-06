@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_BASE, API_TIMEOUT_MS } from "./config";
 
 const TOKEN_KEY = "mec.api.token";
+const REFRESH_KEY = "mec.api.refresh";
 const BASE_KEY = "mec.api.base";
 
 /** Kullanıcı ayarlardan sunucu adresini değiştirebilir (yeniden derleme gerekmez). */
@@ -50,6 +51,7 @@ export class NetworkError extends Error {
 }
 
 let token: string | null = null;
+let refreshToken: string | null = null;
 
 export async function loadToken(): Promise<string | null> {
   if (token) return token;
@@ -71,14 +73,38 @@ export async function setToken(value: string | null) {
   }
 }
 
+export async function loadRefresh(): Promise<string | null> {
+  if (refreshToken) return refreshToken;
+  try {
+    refreshToken = await AsyncStorage.getItem(REFRESH_KEY);
+    return refreshToken;
+  } catch {
+    return null;
+  }
+}
+
+export async function setRefresh(value: string | null) {
+  refreshToken = value;
+  try {
+    if (value) await AsyncStorage.setItem(REFRESH_KEY, value);
+    else await AsyncStorage.removeItem(REFRESH_KEY);
+  } catch {
+    /* depolama kapalı */
+  }
+}
+
 type RequestOptions = {
-  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  method?: "GET" | "POST" | "PATCH" | "DELETE" | "PUT";
   body?: unknown;
   auth?: boolean;
   timeoutMs?: number;
 };
 
-export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+async function rawRequest(
+  path: string,
+  options: RequestOptions,
+  overrideToken?: string | null
+): Promise<Response> {
   const { method = "GET", body, auth = true, timeoutMs = API_TIMEOUT_MS } = options;
 
   const headers: Record<string, string> = {
@@ -88,19 +114,17 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   if (body !== undefined) headers["Content-Type"] = "application/json";
 
   if (auth) {
-    const t = await loadToken();
+    const t = overrideToken !== undefined ? overrideToken : await loadToken();
     if (t) headers.Authorization = `Bearer ${t}`;
   }
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
-
   const base = (await loadBase()) ?? API_BASE;
   const cleanBase = base.replace(/\/$/, "");
 
-  let res: Response;
   try {
-    res = await fetch(cleanBase + path, {
+    return await fetch(cleanBase + path, {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -110,6 +134,39 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     throw new NetworkError();
   } finally {
     clearTimeout(timer);
+  }
+}
+
+/** Erişim anahtarı süresi dolduysa refresh ile bir kez yeniler. */
+async function refreshAccess(): Promise<boolean> {
+  const rt = await loadRefresh();
+  if (!rt) return false;
+  try {
+    const res = await rawRequest(
+      "/api/auth/refresh",
+      { method: "POST", auth: false, body: { refresh_token: rt } },
+      null
+    );
+    if (!res.ok) return false;
+    const payload: any = await res.json();
+    const d = payload?.data ?? {};
+    if (!d.access_token) return false;
+    await setToken(d.access_token);
+    await setRefresh(d.refresh_token ?? null);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const { auth = true } = options;
+  let res = await rawRequest(path, options);
+
+  if (res.status === 401 && auth) {
+    if (await refreshAccess()) {
+      res = await rawRequest(path, options);
+    }
   }
 
   if (res.status === 204) return undefined as T;
@@ -124,7 +181,10 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
   if (!res.ok) {
     const err = payload?.error ?? {};
-    if (res.status === 401) await setToken(null);
+    if (res.status === 401) {
+      await setToken(null);
+      await setRefresh(null);
+    }
     throw new ApiError(
       res.status,
       err.code ?? `HTTP_${res.status}`,
@@ -138,17 +198,21 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
 /* ------------------------------------------------------------------ tipler */
 
-export type ApiRole = "MEMBER" | "VIP" | "CREW" | "MANAGER" | "SUPER_ADMIN";
+export type ApiRole = "MEMBER" | "VIP" | "CREW" | "SOCIAL" | "MANAGER" | "SUPER_ADMIN";
+
+export type ApiAuthUser = {
+  id: string;
+  email: string;
+  fullName: string;
+  studentNo: string | null;
+  department: string | null;
+  classYear?: number | null;
+  phone?: string | null;
+};
 
 export type ApiAuthResponse = {
   token: string;
-  user: {
-    id: string;
-    email: string;
-    fullName: string;
-    studentNo: string | null;
-    department: string | null;
-  };
+  user: ApiAuthUser;
   roles: ApiRole[];
   capabilities: string[];
 };
@@ -218,35 +282,99 @@ export type ApiPost = {
   published_at: string | null;
 };
 
+/* ------------------------------------------------------------- dönüştürücüler */
+
+function mapUser(u: any): ApiAuthUser {
+  return {
+    id: String(u?.id ?? ""),
+    email: String(u?.email ?? ""),
+    fullName: String(u?.full_name ?? u?.fullName ?? ""),
+    studentNo: u?.student_no ?? u?.studentNo ?? null,
+    department: u?.department ?? null,
+    classYear: u?.class_year ?? null,
+    phone: u?.phone ?? null,
+  };
+}
+
+function mapAuth(payload: any): ApiAuthResponse {
+  const d = payload?.data ?? {};
+  const user = d.user ?? {};
+  return {
+    token: String(d.access_token ?? d.token ?? ""),
+    user: mapUser(user),
+    roles: (user.roles ?? []) as ApiRole[],
+    capabilities: user.capabilities ?? [],
+  };
+}
+
+function mapTicketRow(r: any): ApiTicket {
+  return {
+    ticketCode: String(r?.ticket_code ?? ""),
+    status: String(r?.status ?? "confirmed"),
+    isVip: Boolean(r?.is_vip),
+    checkedInAt: r?.checked_in_at ?? null,
+    title: String(r?.event?.title ?? ""),
+    starts_at: String(r?.event?.starts_at ?? ""),
+    location_name: String(r?.event?.location_name ?? ""),
+    slug: String(r?.event?.slug ?? ""),
+    cover_url: r?.event?.cover_url ?? null,
+  };
+}
+
 /* --------------------------------------------------------------- uç noktalar */
 
 export const api = {
-  health: () => request<{ ok: boolean }>("/api/health", { auth: false, timeoutMs: 4000 }),
+  health: async (): Promise<{ ok: boolean }> => {
+    const p: any = await request("/api/health", { auth: false, timeoutMs: 4000 });
+    return { ok: Boolean(p?.data?.ok) };
+  },
 
-  login: (email: string, password: string) =>
-    request<ApiAuthResponse>("/api/auth/login", {
+  login: async (email: string, password: string): Promise<ApiAuthResponse> => {
+    const p: any = await request("/api/auth/login", {
       method: "POST",
       auth: false,
       body: { email, password },
-    }),
+    });
+    await setRefresh(p?.data?.refresh_token ?? null);
+    return mapAuth(p);
+  },
 
-  register: (input: {
+  register: async (input: {
     email: string;
     password: string;
     fullName: string;
     studentNo?: string;
     department?: string;
-  }) =>
-    request<ApiAuthResponse>("/api/auth/register", {
+  }): Promise<ApiAuthResponse> => {
+    const p: any = await request("/api/auth/register", {
       method: "POST",
       auth: false,
-      body: { ...input, kvkk: true },
-    }),
+      body: {
+        email: input.email,
+        password: input.password,
+        full_name: input.fullName,
+        student_no: input.studentNo,
+        department: input.department,
+        kvkk_consent: true,
+      },
+    });
+    await setRefresh(p?.data?.refresh_token ?? null);
+    return mapAuth(p);
+  },
 
-  me: () =>
-    request<{ user: ApiAuthResponse["user"]; roles: ApiRole[]; capabilities: string[] }>(
-      "/api/auth/me"
-    ),
+  me: async (): Promise<{
+    user: ApiAuthUser;
+    roles: ApiRole[];
+    capabilities: string[];
+  }> => {
+    const p: any = await request("/api/auth/me");
+    const d = p?.data ?? {};
+    return {
+      user: mapUser(d.user ?? {}),
+      roles: (d.roles ?? []) as ApiRole[],
+      capabilities: d.capabilities ?? [],
+    };
+  },
 
   events: (params: { scope?: "public" | "all"; limit?: number } = {}) => {
     const qs = new URLSearchParams();
@@ -255,8 +383,8 @@ export const api = {
     return request<{ data: ApiEvent[]; meta?: { count: number } }>(`/api/events?${qs}`);
   },
 
-  registerForEvent: (
-    eventId: string,
+  registerForEvent: async (
+    eventSlug: string,
     input: {
       fullName: string;
       email: string;
@@ -265,51 +393,96 @@ export const api = {
       department?: string;
       answers?: Record<string, unknown>;
     }
-  ) =>
-    request<{ data: ApiRegistration }>(`/api/events/${eventId}/registrations`, {
+  ): Promise<{ data: ApiRegistration }> => {
+    const p: any = await request(`/api/events/${encodeURIComponent(eventSlug)}/register`, {
       method: "POST",
-      body: { ...input, kvkk: true },
-    }),
-
-  myTickets: () => request<{ data: ApiTicket[] }>("/api/tickets/me/list"),
-
-  ticket: (code: string) =>
-    request<{
+      body: {
+        holder_name: input.fullName,
+        holder_email: input.email,
+        holder_phone: input.phone,
+        holder_student_no: input.studentNo,
+        holder_department: input.department,
+        answers: input.answers,
+        kvkk_consent: true,
+        photo_consent: false,
+      },
+    });
+    const d = p?.data ?? {};
+    const t = d.ticket ?? {};
+    const r = d.registration ?? {};
+    return {
       data: {
-        ticket_code: string;
-        holder_name: string;
-        holder_student_no: string | null;
-        holder_department: string | null;
-        is_vip: boolean;
-        status: string;
-        checked_in_at: string | null;
-        event_title: string;
-        starts_at: string;
-        location_name: string;
-        slug: string;
-      };
-    }>(`/api/tickets/${encodeURIComponent(code)}`),
+        ticketCode: String(t.code ?? r.ticket_code ?? ""),
+        status: (t.status ?? r.status ?? "confirmed") as ApiRegistration["status"],
+        waitlistRank: t.waitlist_rank ?? r.waitlist_rank ?? null,
+        eventId: String(d.event?.id ?? r.event_id ?? ""),
+        holderName: String(r.holder_name ?? input.fullName),
+        isVip: Boolean(r.is_vip),
+      },
+    };
+  },
 
-  verifyTicket: (code: string) =>
-    request<{
-      result: string;
-      message: string;
+  myTickets: async (): Promise<{ data: ApiTicket[] }> => {
+    const p: any = await request("/api/registrations/me");
+    return { data: (p?.data ?? []).map(mapTicketRow) };
+  },
+
+  ticket: async (code: string): Promise<{ data: ApiTicket | null }> => {
+    const { data } = await api.myTickets();
+    return { data: data.find((t) => t.ticketCode === code) ?? null };
+  },
+
+  verifyTicket: async (code: string) => {
+    const p: any = await request("/api/tickets/verify", {
+      method: "POST",
+      body: { code },
+    });
+    const d = p?.data ?? {};
+    const r = d.registration ?? {};
+    return {
+      result: "ok",
+      message: "Giriş onaylandı.",
       data: {
-        id: string;
-        ticketCode: string;
-        holderName: string;
-        holderStudentNo: string | null;
-        holderDepartment: string | null;
-        isVip: boolean;
-        status: string;
-        checkedInAt: string | null;
-        eventId: string;
-      } | null;
-    }>("/api/tickets/verify", { method: "POST", body: { code } }),
+        id: String(r.id ?? ""),
+        ticketCode: String(r.ticket_code ?? code),
+        holderName: String(r.holder_name ?? ""),
+        holderStudentNo: r.holder_student_no ?? null,
+        holderDepartment: r.holder_department ?? null,
+        isVip: Boolean(r.is_vip),
+        status: String(r.status ?? "checked_in"),
+        checkedInAt: r.checked_in_at ?? null,
+        eventId: String(d.event?.id ?? ""),
+      },
+    };
+  },
 
-  reels: (limit = 20) =>
-    request<{ data: ApiReel[] }>(`/api/reels?limit=${limit}`, { auth: false }),
+  reels: async (limit = 20): Promise<{ data: ApiReel[] }> => {
+    const p: any = await request(`/api/reels?limit=${limit}`, { auth: false });
+    return {
+      data: (p?.data ?? []).map((r: any) => ({
+        id: String(r.id),
+        title: r.title ?? null,
+        caption: r.caption ?? null,
+        video_url: String(r.file_url ?? ""),
+        poster_url: r.poster_url ?? null,
+        duration_ms: r.duration_ms ?? null,
+        aspect: r.aspect ?? null,
+      })),
+    };
+  },
 
-  posts: (limit = 20) =>
-    request<{ data: ApiPost[] }>(`/api/posts?limit=${limit}`, { auth: false }),
+  posts: async (limit = 20): Promise<{ data: ApiPost[] }> => {
+    const p: any = await request(`/api/posts?limit=${limit}`, { auth: false });
+    return {
+      data: (p?.data ?? []).map((r: any) => ({
+        id: String(r.id),
+        slug: String(r.slug),
+        title: String(r.title),
+        excerpt: r.excerpt ?? null,
+        category: String(r.category ?? ""),
+        cover_url: r.cover_url ?? null,
+        published_at: r.published_at ?? null,
+      })),
+    };
+  },
 };
