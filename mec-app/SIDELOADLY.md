@@ -11,14 +11,14 @@ Apple Developer Program üyeliği gerekmez.
 
 ## A) IPA'yı indir
 
-1. https://github.com/Changes0ea/medipol-mec/releases/tag/v1.3.1 adresini aç
+1. https://github.com/Changes0ea/medipol-mec/releases/tag/v1.3.2 adresini aç
    (depo private olduğu için GitHub oturumun açık olmalı).
 2. **Assets** altından `MedipolMEC-unsigned.ipa` dosyasını indir.
 3. İsteğe bağlı doğrulama (PowerShell):
 
    ```powershell
    Get-FileHash .\MedipolMEC-unsigned.ipa -Algorithm SHA256
-   # 66807C4DD5C27C7400325770FC66CD1F54770F6ACD826D5DE28A778592EA8AD4
+   # EE8247A51B0B16B03435250C146B24C1436C223C5A40CB18E6B2C7846CA66E05
    ```
 
 IPA'yı yeniden üretmek istersen: **Actions → iOS IPA → Run workflow**.
