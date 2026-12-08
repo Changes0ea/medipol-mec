@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { API_BASE, API_FALLBACKS, API_TIMEOUT_MS } from "./config";
+import { API_BASE, API_TIMEOUT_MS } from "./config";
 
 const TOKEN_KEY = "mec.api.token";
 const REFRESH_KEY = "mec.api.refresh";
@@ -118,34 +118,26 @@ async function rawRequest(
     if (t) headers.Authorization = `Bearer ${t}`;
   }
 
-  // Kullanıcı elle adres girdiyse yalnızca onu kullan.
-  const override = await loadBase();
-  const candidates = override
-    ? [override]
-    : [API_BASE, ...API_FALLBACKS];
+  // Kullanıcı elle adres girdiyse onu kullan.
+  const base = (await loadBase()) ?? API_BASE;
+  const cleanBase = base.replace(/\/$/, "");
 
-  let lastError: unknown = null;
-  for (const candidate of candidates) {
-    const cleanBase = candidate.replace(/\/$/, "");
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      return await fetch(cleanBase + path, {
-        method,
-        headers,
-        body: body !== undefined ? JSON.stringify(body) : undefined,
-        signal: controller.signal,
-      });
-    } catch (err) {
-      lastError = err;
-    } finally {
-      clearTimeout(timer);
-    }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(cleanBase + path, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: controller.signal,
+    });
+  } catch (err) {
+    throw err instanceof Error && err.name !== "AbortError"
+      ? new NetworkError(err.message)
+      : new NetworkError();
+  } finally {
+    clearTimeout(timer);
   }
-
-  throw lastError instanceof Error && lastError.name !== "AbortError"
-    ? new NetworkError(lastError.message)
-    : new NetworkError();
 }
 
 /** Erişim anahtarı süresi dolduysa refresh ile bir kez yeniler. */
