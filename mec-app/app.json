@@ -2,7 +2,7 @@
   "expo": {
     "name": "Medipol MEC",
     "slug": "medipol-mec",
-    "version": "1.3.1",
+    "version": "1.3.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "medipolmec",
@@ -16,7 +16,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.medipolmec.app",
-      "buildNumber": "5",
+      "buildNumber": "6",
       "infoPlist": {
         "CFBundleDisplayName": "MEC",
         "UIUserInterfaceStyle": "Dark",
@@ -26,7 +26,7 @@
     },
     "android": {
       "package": "com.medipolmec.app",
-      "versionCode": 5,
+      "versionCode": 6,
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundColor": "#04070F"
