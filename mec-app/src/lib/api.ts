@@ -7,22 +7,24 @@ const BASE_KEY = "mec.api.base";
 
 /** Kullanıcı ayarlardan sunucu adresini değiştirebilir (yeniden derleme gerekmez). */
 let baseOverride: string | null = null;
-let baseLoaded = false;
+let baseLoading: Promise<string | null> | null = null;
 
 export async function loadBase(): Promise<string | null> {
-  if (baseLoaded) return baseOverride;
-  baseLoaded = true;
-  try {
-    baseOverride = await AsyncStorage.getItem(BASE_KEY);
-  } catch {
-    baseOverride = null;
-  }
-  return baseOverride;
+  if (baseLoading) return baseLoading;
+  baseLoading = (async () => {
+    try {
+      baseOverride = await AsyncStorage.getItem(BASE_KEY);
+    } catch {
+      baseOverride = null;
+    }
+    return baseOverride;
+  })();
+  return baseLoading;
 }
 
 export async function setBase(value: string | null) {
   baseOverride = value;
-  baseLoaded = true;
+  baseLoading = Promise.resolve(value);
   try {
     if (value) await AsyncStorage.setItem(BASE_KEY, value);
     else await AsyncStorage.removeItem(BASE_KEY);
