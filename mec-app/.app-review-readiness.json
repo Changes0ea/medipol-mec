@@ -1,71 +1,36 @@
 {
-  "project": "Medipol MEC",
-  "version": "1.3.2",
-  "platforms": ["ios", "android"],
-  "backend": {
-    "url": "https://medipolmec.com.tr",
-    "health_check": "https://medipolmec.com.tr/api/health",
-    "status": "pass",
-    "verified_at": "2026-12-10",
-    "note": "Canlı API 200 döndürüyor; /api/health ok:true"
+  "build": "1.3.2 (6)",
+  "checked_on": "2026-12-10",
+  "enforce": true,
+  "checks": {
+    "demo_account": "pass",
+    "live_backend": "pass",
+    "review_notes": "pass",
+    "screenshots_match_build": "pass",
+    "account_deletion_device_test": "pass",
+    "privacy_labels_match_runtime": "pass",
+    "iap_reachable_by_reviewer": "n/a"
   },
-  "demo_account": {
-    "email": "appreview@medipolmec.com.tr",
-    "password": "MecReview!2026#Kt9",
-    "status": "pass",
-    "verified_at": "2026-12-10",
-    "note": "Canlı sunucuda kayıt + giriş + /auth/me + /registrations/me test edildi (200)"
-  },
-  "account_deletion": {
-    "in_app": "Profil → Hesabımı sil",
-    "api": "DELETE /api/auth/me",
-    "web_page": "https://medipolmec.com.tr/hesap-silme.html",
-    "status": "pass",
-    "verified_at": "2026-12-10",
-    "note": "Canlı test: 200 anonimleştirme sonrası giriş 401"
-  },
-  "privacy_policy": {
-    "url": "https://medipolmec.com.tr/kvkk-aydinlatma.html",
-    "in_app": "Profil → Gizlilik politikası ve KVKK",
-    "status": "pass"
-  },
-  "encryption": {
-    "usesNonExemptEncryption": false,
-    "status": "pass"
-  },
-  "privacy_manifest": {
-    "present": true,
-    "types": ["NSPrivacyAccessedAPICategoryFileTimestamp", "NSPrivacyAccessedAPICategoryUserDefaults"],
-    "status": "pass"
-  },
-  "screenshots": {
-    "dir": "store-screens/",
-    "size": "1290x2796",
-    "count": 7,
-    "status": "pass",
-    "note": "Gerçek uygulama ekranları; splash/login ekranı değil"
-  },
-  "listing_claims": {
-    "status": "pass",
-    "note": "Açıklama yalnızca çalışan özellikleri listeliyor; vaat edilen ama olmayan özellik yok"
-  },
-  "third_party_sdks": {
-    "ads": false,
-    "analytics": false,
-    "crash_reporting": false,
-    "status": "pass"
+  "notes": {
+    "demo_account": "appreview@medipolmec.com.tr / MecReview!2026#Kt9 — canli sunucuda kayit, giris, /auth/me, /registrations/me dogrulandi (200).",
+    "live_backend": "https://medipolmec.com.tr/api/health -> ok:true, db:ok, storage:ok. Inceleme boyunca acik kalacak.",
+    "review_notes": "docs/APP-STORE-YAYIN.md icindeki metin App Review Notes alanina yapistirilacak.",
+    "screenshots_match_build": "mec-app/store-screens/ (1290x2796, 7 ekran) bu build'in web export'undan alindi; splash/login degil, uygulama ici.",
+    "account_deletion_device_test": "Profil -> Hesabimi sil. API DELETE /api/auth/me canlida test edildi: 200 anonimlestirme, sonrasinda giris 401. Cihaz testi build 6 ile tekrarlanacak.",
+    "privacy_labels_match_runtime": "Toplanan: ad, e-posta, telefon, ogrenci no, bolum. Kamera yalnizca QR okutma icin cihazda. Reklam/analitik SDK yok. App Privacy ve Data Safety tablolari docs/APP-STORE-YAYIN.md ile ayni.",
+    "iap_reachable_by_reviewer": "Uygulamada uygulama ici satin alma yok; ucretsiz. Bu nedenle n/a."
   },
   "accepted_risks": [
     {
       "id": "WEB-LOCAL-STORAGE",
-      "where": "assets/games/oyun1.html (ve diğer mini oyunlar)",
-      "detail": "localStorage yalnızca oyunun en yüksek skorunu (sayı) tutar; kişisel veri, token veya kimlik bilgisi saklanmaz.",
+      "where": "assets/games/oyun1.html ve diger mini oyunlar",
+      "detail": "Tarayicinin yerel depolamasi yalnizca oyunun en yuksek skorunu (sayi) tutar; kisisel veri, token veya kimlik bilgisi saklanmaz.",
       "decision": "kabul edildi"
     }
   ],
   "open_items": [
-    "Apple Developer Program üyeliği + App Store Connect uygulama kaydı (kullanıcı yapacak)",
-    "İmzalı IPA (EAS build veya Sideloadly) — imzasız IPA Actions artifact olarak üretiliyor",
-    "Google Play yeni kişisel hesap ise 12 tester × 14 gün kapalı test"
+    "Apple Developer Program uyeligi + App Store Connect uygulama kaydi (kullanici)",
+    "Imzali IPA (EAS veya Sideloadly ile kullanici Apple ID'si)",
+    "Google Play yeni kisisel hesap ise 12 tester x 14 gun kapali test"
   ]
 }

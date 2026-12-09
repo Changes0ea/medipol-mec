@@ -298,7 +298,7 @@ export default function ProfileScreen({ navigation }: TabScreenProps<"Profile">)
           accessibilityRole="link"
         >
           <Icon name="shield" size={16} color={colors.blueSoft} />
-          <Text style={[type.body, { flex: 1, color: colors.textSoft }]}>Gizlilik politikası ve KVKK</Text>
+          <Text style={[type.body, { flex: 1, color: colors.textSoft }]}>Gizlilik Politikası (Privacy Policy)</Text>
           <Icon name="chevron" size={15} color={colors.muted2} />
         </Pressable>
         <Pressable
@@ -307,7 +307,7 @@ export default function ProfileScreen({ navigation }: TabScreenProps<"Profile">)
           accessibilityRole="link"
         >
           <Icon name="globe" size={16} color={colors.blueSoft} />
-          <Text style={[type.body, { flex: 1, color: colors.textSoft }]}>Çerez politikası</Text>
+          <Text style={[type.body, { flex: 1, color: colors.textSoft }]}>Çerez Politikası</Text>
           <Icon name="chevron" size={15} color={colors.muted2} />
         </Pressable>
       </Card>

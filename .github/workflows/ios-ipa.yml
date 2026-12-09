@@ -52,7 +52,12 @@ jobs:
           for c in "${CANDIDATES[@]}"; do
             if [ -d "$c" ]; then PICKED="$c"; break; fi
           done
-          if [ -z "$PICKED" ]; then PICKED="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | head -n1)"; fi
+          if [ -z "$PICKED" ]; then PICKED="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n1)"; fi
+          if [ -z "$PICKED" ]; then
+            echo "Xcode 26 bulunamadi, kurulu en yeni Xcode'a dusuluyor."
+            PICKED="$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -n1)"
+          fi
+          if [ -z "$PICKED" ]; then echo "Hicbir Xcode bulunamadi"; exit 1; fi
           echo "Seçilen: $PICKED"
           sudo xcode-select -s "$PICKED"
           xcodebuild -version
