@@ -19,12 +19,15 @@ concurrency:
 jobs:
   ipa:
     name: Medipol MEC IPA
-    # macos-26 imajı bu hesapta kapasite bulamıyor; macos-15 imajında
-    # kurulu en yeni Xcode (26.x varsa) seçilir.
-    runs-on: macos-15
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     permissions:
       contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        # macOS arm64 kapasitesi tıkanabiliyor; Intel imajı yedek olarak denenir.
+        os: [macos-15-intel]
     defaults:
       run:
         working-directory: mec-app
