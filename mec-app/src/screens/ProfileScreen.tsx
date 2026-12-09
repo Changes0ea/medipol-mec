@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Alert, Pressable, Switch, StyleSheet, Text, View } from "react-native";
+import { Alert, Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { colors, fonts, radius, space, type } from "../theme";
 import { Button, Card, Icon, Pill, Progress } from "../components/ui";
@@ -25,12 +25,12 @@ export default function ProfileScreen({ navigation }: TabScreenProps<"Profile">)
     savedPosts,
     scores,
     signOut,
-    upgradeToVip,
-    setDemoRole,
+    deleteAccount,
     online,
     refresh,
+    events,
   } = useApp();
-  const [notifications, setNotifications] = useState(true);
+
 
   const editServer = () => {
     if (!Alert.prompt) {
@@ -51,6 +51,28 @@ export default function ProfileScreen({ navigation }: TabScreenProps<"Profile">)
       },
       "plain-text",
       getBaseHint()
+    );
+  };
+
+  const confirmDelete = () => {
+    Alert.alert(
+      "Hesabımı sil",
+      "Hesabın ve kişisel verilerin kalıcı olarak anonimleştirilir. Bu işlem geri alınamaz.",
+      [
+        { text: "Vazgeç", style: "cancel" },
+        {
+          text: "Hesabımı sil",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await deleteAccount();
+              Alert.alert("Hesap silindi", "Hesabın ve kişisel verilerin kaldırıldı.");
+            } catch (err) {
+              Alert.alert("Silinemedi", err instanceof Error ? err.message : "Tekrar dene.");
+            }
+          },
+        },
+      ]
     );
   };
 
@@ -77,7 +99,7 @@ export default function ProfileScreen({ navigation }: TabScreenProps<"Profile">)
             <View style={{ gap: 8, marginTop: 10 }}>
               {[
                 { r: "Standart Üye", d: "Akış, başvuru, bilet ve oyunlar" },
-                { r: "MEC Private", d: "48 saat erken erişim, kapalı arşiv, mentorluk" },
+                { r: "MEC Private", d: "48 saat erken erişim, kapalı network, zirvelerde ön sıra" },
                 { r: "Yönetim Kurulu", d: "Etkinlik, başvuru ve check-in yönetimi" },
               ].map((x) => (
                 <View key={x.r} style={styles.roleRow}>
@@ -148,7 +170,7 @@ export default function ProfileScreen({ navigation }: TabScreenProps<"Profile">)
       <View style={{ gap: 9, marginTop: 10 }}>
         {applications.length ? (
           applications.map((a) => {
-            const ev = EVENTS.find((e) => e.slug === a.eventSlug);
+            const ev = events.find((e) => e.slug === a.eventSlug) ?? EVENTS.find((e) => e.slug === a.eventSlug);
             return (
               <Pressable key={a.code} onPress={() => navigation.navigate("Ticket", { code: a.code })}>
                 <Card style={styles.ticketRow}>
@@ -200,28 +222,14 @@ export default function ProfileScreen({ navigation }: TabScreenProps<"Profile">)
             </View>
             <Text style={[type.small, { marginTop: 6 }]}>
               {privateApplication.status === "APPROVED"
-                ? "Erken erişim ve kapalı arşiv profilinde açık."
+                ? "Erken erişim ve Private ayrıcalıkları profilinde açık."
                 : "Ortalama değerlendirme süresi 2 iş günü."}
             </Text>
             <Text style={[type.tiny, { marginTop: 8 }]}>Takip kodu: {privateApplication.code}</Text>
             {privateApplication.status !== "APPROVED" ? (
-              <Button
-                label="Demo: Private erişimini aç"
-                size="sm"
-                variant="ghost"
-                icon="bolt"
-                style={{ marginTop: 10 }}
-                onPress={() =>
-                  Alert.alert(
-                    "Demo erişimi",
-                    "Bu prototipte Private üyeliğin anında onaylanır; üretimde yönetim kurulu değerlendirmesi gerekir.",
-                    [
-                      { text: "Vazgeç", style: "cancel" },
-                      { text: "Etkinleştir", onPress: upgradeToVip },
-                    ]
-                  )
-                }
-              />
+              <Text style={[type.tiny, { marginTop: 10 }]}>
+                Başvurun yönetim kurulu tarafından değerlendirilir; sonuç bu ekranda görünür.
+              </Text>
             ) : (
               <Button
                 label="Private içerikleri gör"
@@ -236,7 +244,7 @@ export default function ProfileScreen({ navigation }: TabScreenProps<"Profile">)
           <>
             <Text style={[type.h4, { fontSize: 14 }]}>Kapı herkese açık değil.</Text>
             <Text style={[type.small, { marginTop: 6 }]}>
-              Erken erişim, mentor ofis saatleri ve kapalı içerik arşivi için başvur.
+              Sektör gezileri, kapalı network buluşmaları ve zirvelerde öncelikli erişim için başvur.
             </Text>
             <Button
               label="Private başvurusu"
@@ -249,56 +257,34 @@ export default function ProfileScreen({ navigation }: TabScreenProps<"Profile">)
         )}
       </Card>
 
-      {/* demo rol değiştirici */}
-      <Text style={[type.eyebrow, { marginTop: space.xl }]}>Demo rol</Text>
-      <Card style={{ marginTop: 10 }}>
-        <Text style={[type.tiny, { marginBottom: 8 }]}>
-          Prototipte rolleri denemek için kullan. Üretimde roller sunucudan gelir.
-        </Text>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 7 }}>
-          {(["MEMBER", "VIP", "CREW", "BOARD"] as const).map((r) => (
-            <Button
-              key={r}
-              label={ROLE_LABEL[r]}
-              size="sm"
-              variant={user.role === r ? "primary" : "ghost"}
-              onPress={() => setDemoRole(r)}
-            />
-          ))}
-        </View>
-      </Card>
-
       {/* ayarlar */}
       <Text style={[type.eyebrow, { marginTop: space.xl }]}>Tercihler</Text>
       <Card style={{ marginTop: 10, gap: 14 }}>
         <View style={styles.settingRow}>
           <Icon name="bolt" size={16} color={colors.blueSoft} />
           <Text style={[type.body, { flex: 1, color: colors.textSoft }]}>Etkinlik bildirimleri</Text>
-          <Switch
-            value={notifications}
-            onValueChange={setNotifications}
-            trackColor={{ false: "rgba(255,255,255,0.12)", true: "rgba(47,107,255,0.5)" }}
-            thumbColor={notifications ? colors.blueSoft : colors.muted2}
-          />
+          <Pill label="Yakında" />
         </View>
         <View style={styles.settingRow}>
           <Icon name="wifiOff" size={16} color={colors.blueSoft} />
           <View style={{ flex: 1 }}>
             <Text style={[type.body, { color: colors.textSoft }]}>Oyun paketi</Text>
-            <Text style={type.tiny}>10 oyun · 28 MB · indirildi</Text>
+            <Text style={type.tiny}>10 oyun · 3'ü çevrimdışı oynanabilir</Text>
           </View>
           <Pill label="Hazır" tone="green" />
         </View>
-        <View style={styles.settingRow}>
-          <Icon name="globe" size={16} color={colors.blueSoft} />
-          <View style={{ flex: 1 }}>
-            <Text style={[type.body, { color: colors.textSoft }]}>Sunucu adresi</Text>
-            <Text style={type.tiny} numberOfLines={1}>{getBaseHint()}</Text>
+        {__DEV__ ? (
+          <View style={styles.settingRow}>
+            <Icon name="globe" size={16} color={colors.blueSoft} />
+            <View style={{ flex: 1 }}>
+              <Text style={[type.body, { color: colors.textSoft }]}>Sunucu adresi</Text>
+              <Text style={type.tiny} numberOfLines={1}>{getBaseHint()}</Text>
+            </View>
+            <Pressable onPress={editServer} hitSlop={8}>
+              <Text style={[type.tiny, { color: colors.blueSoft }]}>Değiştir</Text>
+            </Pressable>
           </View>
-          <Pressable onPress={editServer} hitSlop={8}>
-            <Text style={[type.tiny, { color: colors.blueSoft }]}>Değiştir</Text>
-          </Pressable>
-        </View>
+          ) : null}
         <View style={styles.settingRow}>
           <Icon name="refresh" size={16} color={colors.blueSoft} />
           <Text style={[type.body, { flex: 1, color: colors.textSoft }]}>Verileri yenile</Text>
@@ -306,11 +292,24 @@ export default function ProfileScreen({ navigation }: TabScreenProps<"Profile">)
             <Text style={[type.tiny, { color: colors.blueSoft }]}>Şimdi</Text>
           </Pressable>
         </View>
-        <View style={styles.settingRow}>
+        <Pressable
+          style={styles.settingRow}
+          onPress={() => Linking.openURL("https://medipolmec.com.tr/kvkk-aydinlatma.html")}
+          accessibilityRole="link"
+        >
           <Icon name="shield" size={16} color={colors.blueSoft} />
-          <Text style={[type.body, { flex: 1, color: colors.textSoft }]}>KVKK ve gizlilik</Text>
+          <Text style={[type.body, { flex: 1, color: colors.textSoft }]}>Gizlilik politikası ve KVKK</Text>
           <Icon name="chevron" size={15} color={colors.muted2} />
-        </View>
+        </Pressable>
+        <Pressable
+          style={styles.settingRow}
+          onPress={() => Linking.openURL("https://medipolmec.com.tr/cerez-politikasi.html")}
+          accessibilityRole="link"
+        >
+          <Icon name="globe" size={16} color={colors.blueSoft} />
+          <Text style={[type.body, { flex: 1, color: colors.textSoft }]}>Çerez politikası</Text>
+          <Icon name="chevron" size={15} color={colors.muted2} />
+        </Pressable>
       </Card>
 
       {user.role === "BOARD" || user.role === "CREW" ? (
@@ -351,8 +350,30 @@ export default function ProfileScreen({ navigation }: TabScreenProps<"Profile">)
         }
       />
 
+      {user.id && online ? (
+        <Pressable
+          onPress={() => Linking.openURL("https://medipolmec.com.tr/hesap-silme.html")}
+          accessibilityRole="link"
+        >
+          <Text style={[type.tiny, { textAlign: "center", marginTop: 14 }]}>
+            Hesap silme hakkında bilgi
+          </Text>
+        </Pressable>
+      ) : null}
+
+      {user.id && online ? (
+        <Button
+          label="Hesabımı sil"
+          variant="danger"
+          icon="close"
+          block
+          style={{ marginTop: 8 }}
+          onPress={confirmDelete}
+        />
+      ) : null}
+
       <View style={{ marginTop: 22, gap: 6, alignItems: "center" }}>
-        <Text style={type.tiny}>Medipol MEC · Sürüm 1.0.0 (prototip)</Text>
+        <Text style={type.tiny}>Medipol MEC · Sürüm 1.3.2</Text>
         <Text style={type.tiny}>Management & Economics Club · 2026–2027</Text>
       </View>
     </Screen>

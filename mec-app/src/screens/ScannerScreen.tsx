@@ -27,7 +27,8 @@ export default function ScannerScreen({ navigation }: RootScreenProps<"Scanner">
 
   const verify = useCallback(
     async (code: string) => {
-      const clean = code.trim().toUpperCase();
+      const raw = code.trim();
+      const clean = (raw.toUpperCase().startsWith("MEC|") ? raw.slice(4) : raw).trim().toUpperCase();
       if (!clean) {
         setResult({ kind: "error", title: "Kod boş", lines: ["Bilet kodunu gir."] });
         return;
@@ -96,8 +97,7 @@ export default function ScannerScreen({ navigation }: RootScreenProps<"Scanner">
             <Text style={[type.h4, { flex: 1 }]}>Yetkisiz erişim</Text>
           </View>
           <Text style={type.small}>
-            Bu ekran yalnızca İcra Ekibi ve Yönetim Kurulu içindir. Profil ekranından demo
-            rolünü değiştirerek deneyebilirsin.
+            Bu ekran yalnızca İcra Ekibi ve Yönetim Kurulu hesaplarına açıktır.
           </Text>
           <Button
             label="Profile dön"
@@ -163,13 +163,6 @@ export default function ScannerScreen({ navigation }: RootScreenProps<"Scanner">
           ) : (
             <Button label="Kamerayı başlat" size="sm" icon="camera" onPress={() => setScanning(true)} />
           )}
-          <Button
-            label="Demo tara"
-            variant="ghost"
-            size="sm"
-            icon="bolt"
-            onPress={() => void verify("DEMO-20240112")}
-          />
         </View>
       </Card>
 

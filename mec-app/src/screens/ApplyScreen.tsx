@@ -12,7 +12,7 @@ type Errors = Partial<Record<"name" | "email" | "phone" | "department" | "kvkk",
 
 export default function ApplyScreen({ route, navigation }: RootScreenProps<"Apply">) {
   const { user, submitApplication, events } = useApp();
-  const ev = events.find((e) => e.slug === route.params.slug) ?? events[0];
+  const ev = events.find((e) => e.slug === route.params.slug);
   const [name, setName] = useState(user?.name ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
   const [phone, setPhone] = useState("");
@@ -22,7 +22,7 @@ export default function ApplyScreen({ route, navigation }: RootScreenProps<"Appl
   const [busy, setBusy] = useState(false);
 
   const waitlist = useMemo(
-    () => !!ev.saveTheDate || (ev.seats > 0 && ev.filled >= ev.seats),
+    () => !!ev && (!!ev.saveTheDate || (ev.seats > 0 && ev.filled >= ev.seats)),
     [ev]
   );
 
@@ -37,7 +37,25 @@ export default function ApplyScreen({ route, navigation }: RootScreenProps<"Appl
     return Object.keys(next).length === 0;
   };
 
+  if (!ev) {
+    return (
+      <Screen onBack={() => navigation.goBack()} title="Başvuru">
+        <Text style={type.body}>Bu etkinlik bulunamadı. Etkinlikler listesinden tekrar dene.</Text>
+        <Button
+          label="Etkinliklere dön"
+          icon="arrow"
+          style={{ marginTop: 18 }}
+          onPress={() => navigation.navigate("Tabs", { screen: "Events" })}
+        />
+      </Screen>
+    );
+  }
+
   const onSubmit = async () => {
+    if (!user) {
+      navigation.navigate("Auth", { redirect: "apply", slug: ev.slug });
+      return;
+    }
     if (!validate()) return;
     setBusy(true);
     try {
@@ -123,7 +141,7 @@ export default function ApplyScreen({ route, navigation }: RootScreenProps<"Appl
         {errors.kvkk ? <Text style={styles.error}>{errors.kvkk}</Text> : null}
         <Text style={styles.note}>
           Başvurumun değerlendirilmesi için kişisel verilerimin işlenmesine izin veriyorum.
-          Prototipte veriler yalnızca cihazında saklanır.
+          Başvurun merkezi sistemde saklanır; hesabını silerek kaldırabilirsin.
         </Text>
       </View>
 

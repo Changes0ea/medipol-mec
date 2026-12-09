@@ -10,22 +10,18 @@ import type { RootScreenProps } from "../navigation/types";
 
 const CRITERIA = [
   "İstanbul Medipol Üniversitesi'nde aktif kayıtlı öğrenci olmak",
-  "En az bir MEC etkinliğine katılmış olmak",
-  "Dönem içinde en az iki etkinlikte yer almayı taahhüt etmek",
-  "Bir MEC üyesi veya mezunundan referans (avantaj)",
-  "Topluluğa katkı sunacağını gösteren kısa motivasyon metni",
+  "Ek belge, referans veya geçmiş etkinlik şartı yok",
+  "Form yaklaşık 1 dakika sürer; sonuç e-posta ile bildirilir",
 ];
 
 const STEPS = [
-  { t: "Form incelemesi", d: "Motivasyon, bölüm ve etkinlik geçmişi incelenir. Ortalama 2 iş günü." },
-  { t: "Kısa görüşme", d: "15 dakikalık online tanışma; beklenti ve katkı alanları netleşir." },
-  { t: "Dönemlik değerlendirme", d: "Üyelik her dönem sonunda katılım ve katkı üzerinden gözden geçirilir." },
+  { t: "Formu doldur", d: "Ad, bölüm ve tek cümlelik beklenti yeterli. Ortalama 1 dakika." },
+  { t: "Onayı takip et", d: "Başvurun değerlendirilir; sonuç e-posta ile bildirilir." },
 ];
 
 export default function PrivateScreen({ navigation }: RootScreenProps<"Private">) {
-  const { user, privateApplication, events } = useApp();
+  const { user, privateApplication } = useApp();
   const isVip = user?.role === "VIP" || user?.role === "BOARD";
-  const privateEvents = events.filter((e) => e.private);
 
   return (
     <Screen
@@ -42,12 +38,12 @@ export default function PrivateScreen({ navigation }: RootScreenProps<"Private">
             <Text style={{ color: colors.blueSoft }}>Büyük etki.</Text>
           </Text>
           <Text style={[type.body, { marginTop: 12 }]}>
-            Erken erişim, kapalı içerik ve mentor ağı; kulübün en yoğun dönemlerinde bile küçük ve
-            nitelikli bir çevre korumak için.
+            Erken erişim, kapalı network ve zirvelerde ön sıra; kulübün en yoğun dönemlerinde bile küçük
+            ve nitelikli bir çevre korumak için.
           </Text>
           <View style={{ flexDirection: "row", gap: 7, flexWrap: "wrap", marginTop: 14 }}>
             <Pill label="Sınırlı kontenjan" icon="users" />
-            <Pill label="Dönemlik değerlendirme" icon="shield" />
+            <Pill label="Başvuru 1 dakika" icon="clock" />
             <Pill label="Üyelere özel" icon="lock" />
           </View>
         </View>
@@ -91,7 +87,7 @@ export default function PrivateScreen({ navigation }: RootScreenProps<"Private">
             <Pill label={privateApplication.code} tone="blue" />
           </View>
           <Text style={[type.small, { marginTop: 6 }]}>
-            Değerlendirme 2 iş günü sürer. Kısa görüşme daveti e-posta ile gelir.
+            Başvurun değerlendiriliyor. Sonuç e-posta ile bildirilir.
           </Text>
         </Card>
       ) : null}
@@ -132,23 +128,21 @@ export default function PrivateScreen({ navigation }: RootScreenProps<"Private">
         ))}
       </View>
 
-      {privateEvents.length ? (
-        <Card style={{ marginTop: 12 }}>
-          <Text style={type.eyebrow}>Kapalı masa</Text>
-          <Text style={[type.h4, { marginTop: 6 }]}>{privateEvents[0].title}</Text>
-          <Text style={[type.small, { marginTop: 4 }]}>
-            {privateEvents[0].filled}/{privateEvents[0].seats} onaylı · konum onay sonrası paylaşılır
-          </Text>
-          <Button
-            label="Detayı gör"
-            size="sm"
-            variant="ghost"
-            icon="arrow"
-            style={{ marginTop: 10 }}
-            onPress={() => navigation.navigate("EventDetail", { slug: privateEvents[0].slug })}
-          />
-        </Card>
-      ) : null}
+      <Card style={{ marginTop: 14 }}>
+        <Text style={type.eyebrow}>Yeni dönem</Text>
+        <Text style={[type.h4, { marginTop: 6 }]}>Gelecek özel etkinlikler için beklemede kal</Text>
+        <Text style={[type.small, { marginTop: 6 }]}>
+          Sektör gezileri, kapalı network buluşmaları ve VIP protokol erişimli zirveler çok yakında
+          açıklanacak. İlk haber senin olsun.
+        </Text>
+        <Button
+          label="İlk haberdar ol"
+          size="sm"
+          icon="arrow"
+          style={{ marginTop: 10 }}
+          onPress={() => navigation.navigate("PrivateApply")}
+        />
+      </Card>
 
       {/* CRITERIA */}
       <SectionHead eyebrow="Kriterler" title="Kimler başvurabilir?" style={{ marginTop: space.xl }} />
@@ -180,7 +174,7 @@ export default function PrivateScreen({ navigation }: RootScreenProps<"Private">
       <View style={styles.footerCta}>
         <Text style={[type.h3, { textAlign: "center" }]}>Çembere katıl.</Text>
         <Text style={[type.small, { textAlign: "center", marginTop: 6 }]}>
-          Başvuru yaklaşık 3 dakika sürer. Sonuçlar e-posta ile bildirilir.
+          Başvuru yaklaşık 1 dakika sürer. Ek belge veya referans gerekmez; sonuç e-posta ile bildirilir.
         </Text>
         <Button
           label="Başvuruyu başlat"

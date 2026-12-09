@@ -9,6 +9,7 @@ import {
   ApiRole,
   NetworkError,
   api,
+  getBaseHint,
   loadToken,
   setToken as persistToken,
 } from "../lib/api";
@@ -37,6 +38,7 @@ export type Application = {
   status: "CONFIRMED" | "WAITLIST";
   createdAt: string;
   synced: boolean;
+  registrationId?: string;
 };
 
 export type PrivateApplication = {
@@ -74,8 +76,14 @@ type AppState = {
   submitApplication: (
     input: Omit<Application, "code" | "status" | "createdAt" | "synced">
   ) => Promise<Application>;
-  cancelApplication: (code: string) => void;
-  submitPrivate: (input: { name: string; email: string; motivation: string }) => PrivateApplication;
+  cancelApplication: (code: string) => Promise<void>;
+  submitPrivate: (input: {
+    name: string;
+    email: string;
+    phone?: string;
+    department?: string;
+    expectation?: string;
+  }) => Promise<PrivateApplication>;
   upgradeToVip: () => void;
   setDemoRole: (role: Role) => void;
   toggleSave: (slug: string) => void;
@@ -83,6 +91,7 @@ type AppState = {
   recordScore: (gameId: string, score: number) => void;
   bestScore: (gameId: string) => number;
   refresh: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
   verifyTicket: (code: string) => Promise<{
     ok: boolean;
     result: string;
@@ -204,6 +213,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const token = await loadToken();
     if (!token) return;
 
+    let currentUser: User | null = user;
     try {
       const me = await api.me();
       const nextUser: User = {
@@ -217,12 +227,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         createdAt: new Date().toISOString(),
       };
       if (!mounted.current) return;
+      currentUser = nextUser;
       setUser(nextUser);
       await saveJSON(KEYS.user, nextUser);
     } catch (err) {
       if (err instanceof NetworkError) return;
-      // Token geçersiz → temizle
+      // Token geçersiz → oturumu tamamen temizle
       await persistToken(null);
+      if (mounted.current) {
+        setUser(null);
+        await saveJSON(KEYS.user, null);
+      }
+      return;
     }
 
     // 4) Biletler
@@ -230,12 +246,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const res = await api.myTickets();
       const mapped: Application[] = (res.data ?? []).map((t) => ({
         code: t.ticketCode,
+        registrationId: t.id,
         eventSlug: t.slug,
         eventTitle: t.title,
-        name: user?.name ?? "",
-        email: user?.email ?? "",
+        name: currentUser?.name ?? "",
+        email: currentUser?.email ?? "",
         phone: "",
-        department: user?.department ?? "",
+        department: currentUser?.department ?? "",
         status: t.status === "waitlist" ? "WAITLIST" : "CONFIRMED",
         createdAt: t.starts_at,
         synced: true,
@@ -299,6 +316,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const t = await api.myTickets();
         const mapped: Application[] = (t.data ?? []).map((x) => ({
           code: x.ticketCode,
+        registrationId: x.id,
           eventSlug: x.slug,
           eventTitle: x.title,
           name: next.name,
@@ -338,6 +356,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   /* -------------------------------------------------------------- başvuru */
   const submitApplication = useCallback<AppState["submitApplication"]>(
     async (input) => {
+      if (!user) {
+        throw new Error("Başvuru yapmak için giriş yapmalısın.");
+      }
       const ev = events.find((e) => e.slug === input.eventSlug);
 
       // 1) API varsa merkezi havuza yaz
@@ -387,30 +408,42 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       });
       return record;
     },
-    [events, online, user?.studentNo]
+    [events, online, user, user?.studentNo]
   );
 
-  const cancelApplication = useCallback((code: string) => {
+  const cancelApplication = useCallback(async (code: string) => {
+    const target = applications.find((a) => a.code === code);
+    if (target?.synced && target.registrationId) {
+      await api.cancelRegistration(target.registrationId);
+    }
     setApplications((prev) => {
       const next = prev.filter((a) => a.code !== code);
       void saveJSON(KEYS.applications, next);
       return next;
     });
-  }, []);
+  }, [applications]);
 
-  const submitPrivate = useCallback<AppState["submitPrivate"]>((input) => {
+  const submitPrivate = useCallback<AppState["submitPrivate"]>(async (input) => {
+    const res = await api.applyPrivate({
+      fullName: input.name,
+      email: input.email,
+      phone: input.phone,
+      studentNo: user?.studentNo,
+      department: input.department,
+      expectation: input.expectation,
+    });
     const record: PrivateApplication = {
-      code: makeCode("MECP"),
+      code: res.code || makeCode("MECP"),
       name: input.name,
       email: input.email,
-      motivation: input.motivation,
+      motivation: input.expectation ?? "",
       status: "PENDING",
       createdAt: new Date().toISOString(),
     };
     setPrivateApplication(record);
-    void saveJSON(KEYS.privateApplication, record);
+    await saveJSON(KEYS.privateApplication, record);
     return record;
-  }, []);
+  }, [user?.studentNo]);
 
   const upgradeToVip = useCallback(() => {
     const record: PrivateApplication = {
@@ -498,11 +531,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const deleteAccount = useCallback(async () => {
+    if (!user) return;
+    await api.deleteAccount();
+    await persistToken(null);
+    setUser(null);
+    setApplications([]);
+    setPrivateApplication(null);
+    setScores([]);
+    setSavedPosts([]);
+    await Promise.all([
+      saveJSON(KEYS.user, null),
+      saveJSON(KEYS.applications, []),
+      saveJSON(KEYS.privateApplication, null),
+      saveJSON(KEYS.scores, []),
+      saveJSON(KEYS.savedPosts, []),
+    ]);
+  }, [user]);
+
   const value = useMemo<AppState>(
     () => ({
       ready,
       online,
-      apiUrl: "",
+      apiUrl: getBaseHint(),
       user,
       applications,
       events,
@@ -522,6 +573,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       bestScore: (gameId: string) =>
         scores.filter((s) => s.gameId === gameId).reduce((max, s) => Math.max(max, s.score), 0),
       refresh: bootstrap,
+      deleteAccount,
       verifyTicket,
     }),
     [
@@ -544,6 +596,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       recordScore,
       bootstrap,
       verifyTicket,
+      deleteAccount,
     ]
   );
 

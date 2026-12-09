@@ -11,12 +11,7 @@ type Mode = "login" | "register";
 
 type Errors = Partial<Record<"name" | "email" | "password" | "department" | "studentNo", string>>;
 
-const DEMO = [
-  { label: "Süper Admin", email: "admin@medipolmec.com", role: "Tüm sistem" },
-  { label: "Yönetici", email: "yonetim@medipolmec.com", role: "Onay + rapor" },
-  { label: "İcra Ekibi", email: "icra@medipolmec.com", role: "QR doğrulama" },
-  { label: "Private", email: "private@medipolmec.com", role: "VIP erişim" },
-];
+
 
 export default function AuthScreen({ route, navigation }: RootScreenProps<"Auth">) {
   const { signIn } = useApp();
@@ -72,18 +67,7 @@ export default function AuthScreen({ route, navigation }: RootScreenProps<"Auth"
     }
   };
 
-  const demoLogin = async (demoEmail: string) => {
-    setBusy(true);
-    try {
-      await signIn({ mode: "login", email: demoEmail, password: "MecDemo!2026" });
-      afterSignIn();
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Demo giriş başarısız.";
-      Alert.alert("Demo giriş", message);
-    } finally {
-      setBusy(false);
-    }
-  };
+;
 
   return (
     <Screen onBack={() => navigation.goBack()} title="Hesap">
@@ -190,56 +174,31 @@ export default function AuthScreen({ route, navigation }: RootScreenProps<"Auth"
           <View style={styles.netNote}>
             <Icon name="globe" size={14} color={colors.blueSoft} />
             <Text style={[type.tiny, { flex: 1 }]}>
-              Giriş merkezi API üzerinden yapılır. Sunucuya ulaşılamazsa aşağıdaki demo
-              girişlerle cihazda devam edebilirsin.
+              Giriş ve kayıt merkezi API üzerinden yapılır.
             </Text>
           </View>
 
-          <Text style={[type.eyebrow, { marginTop: space.xl }]}>Demo hesaplar</Text>
-          <Text style={[type.tiny, { marginTop: 6, marginBottom: 10 }]}>
-            Şifre: <Text style={{ color: colors.blueSoft, fontFamily: fonts.bodySemi }}>MecDemo!2026</Text>
-          </Text>
-          <View style={{ gap: 8 }}>
-            {DEMO.map((d) => (
-              <Pressable
-                key={d.email}
-                onPress={() => demoLogin(d.email)}
-                disabled={busy}
-                style={styles.demoRow}
-                accessibilityRole="button"
-                accessibilityLabel={`${d.label} olarak giriş yap`}
-              >
-                <View style={styles.demoIcon}>
-                  <Icon name="shield" size={15} color={colors.blueSoft} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[type.h4, { fontSize: 13 }]}>{d.label}</Text>
-                  <Text style={type.tiny}>{d.role}</Text>
-                </View>
-                <Icon name="chevron" size={15} color={colors.muted2} />
-              </Pressable>
-            ))}
-          </View>
-
-          <Pressable
-            onPress={async () => {
-              setBusy(true);
-              try {
-                await signIn({
-                  mode: "demo",
-                  email: email.trim() || "misafir@medipol.edu.tr",
-                  name: name.trim() || "Misafir Öğrenci",
-                  department: department.trim() || "İşletme",
-                });
-                afterSignIn();
-              } finally {
-                setBusy(false);
-              }
-            }}
-            style={{ marginTop: 14, alignSelf: "center" }}
-          >
-            <Text style={[type.tiny, { color: colors.muted2 }]}>Sunucusuz devam et (çevrimdışı)</Text>
-          </Pressable>
+          {__DEV__ ? (
+            <Pressable
+              onPress={async () => {
+                setBusy(true);
+                try {
+                  await signIn({
+                    mode: "demo",
+                    email: email.trim() || "misafir@medipol.edu.tr",
+                    name: name.trim() || "Misafir Öğrenci",
+                    department: department.trim() || "İşletme",
+                  });
+                  afterSignIn();
+                } finally {
+                  setBusy(false);
+                }
+              }}
+              style={{ marginTop: 14, alignSelf: "center" }}
+            >
+              <Text style={[type.tiny, { color: colors.muted2 }]}>Sunucusuz devam et (yalnızca geliştirme)</Text>
+            </Pressable>
+          ) : null}
 
           <Text style={styles.footer}>
             Giriş yaparak topluluk kurallarını ve KVKK aydınlatma metnini kabul etmiş olursun.

@@ -182,7 +182,7 @@ export default function FeedScreen({ navigation }: TabScreenProps<"Feed">) {
         <View style={{ flex: 1 }}>
           <Text style={type.eyebrow}>MEC Private</Text>
           <Text style={[type.h4, { marginTop: 4 }]}>Kapı herkese açık değil.</Text>
-          <Text style={[type.small, { marginTop: 2 }]}>48 saat erken erişim · mentorluk · kapalı arşiv</Text>
+          <Text style={[type.small, { marginTop: 2 }]}>48 saat erken erişim · kapalı network · ön sıra</Text>
         </View>
         <Icon name="chevron" size={18} color={colors.blueSoft} />
       </Pressable>

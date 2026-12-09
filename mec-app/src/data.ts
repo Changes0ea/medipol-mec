@@ -304,10 +304,11 @@ export const PARTNERS = [
 ];
 
 export const PRIVATE_PERKS = [
-  { title: "48 saat erken erişim", desc: "Kontenjanlar genel katılıma açılmadan önce Private üyelerine açılır.", icon: "clock" as const },
-  { title: "Kapalı içerik arşivi", desc: "Konuşma kayıtları, vaka çalışmaları ve mentor notları.", icon: "play" as const },
-  { title: "Mentor ofis saatleri", desc: "Her ay 20 dakikalık birebir mentorluk görüşmeleri.", icon: "users" as const },
-  { title: "Founder Dinner", desc: "12 kişilik kapalı masalarda kurucu ve yatırımcılarla ağ.", icon: "spark" as const },
+  { title: "C-Level ve zirvelerde ön sıra", desc: "Kulübün en büyük zirvelerinde ön sıra ve VIP protokol erişimi.", icon: "spark" as const },
+  { title: "48 saat erken kayıt", desc: "Kontenjanlar genel katılıma açılmadan önce Private üyelerine açılır.", icon: "clock" as const },
+  { title: "Kapalı network buluşmaları", desc: "Sektör liderleriyle küçük ve nitelikli kapalı buluşmalar.", icon: "users" as const },
+  { title: "Özel sektör gezileri", desc: "Sınırlı kontenjanlı şirket gezileri önce Private üyelerine duyurulur.", icon: "globe" as const },
+  { title: "Dijital üyelik kartı ve sertifika", desc: "Profilinde dijital üyelik kartın ve dönem sonunda katılım sertifikan.", icon: "shield" as const },
 ];
 
 export const PRIVATE_EARLY = [

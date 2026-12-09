@@ -7,19 +7,22 @@ const BASE_KEY = "mec.api.base";
 
 /** Kullanıcı ayarlardan sunucu adresini değiştirebilir (yeniden derleme gerekmez). */
 let baseOverride: string | null = null;
+let baseLoaded = false;
 
 export async function loadBase(): Promise<string | null> {
-  if (baseOverride) return baseOverride;
+  if (baseLoaded) return baseOverride;
+  baseLoaded = true;
   try {
     baseOverride = await AsyncStorage.getItem(BASE_KEY);
-    return baseOverride;
   } catch {
-    return null;
+    baseOverride = null;
   }
+  return baseOverride;
 }
 
 export async function setBase(value: string | null) {
   baseOverride = value;
+  baseLoaded = true;
   try {
     if (value) await AsyncStorage.setItem(BASE_KEY, value);
     else await AsyncStorage.removeItem(BASE_KEY);
@@ -254,6 +257,7 @@ export type ApiRegistration = {
 };
 
 export type ApiTicket = {
+  id: string;
   ticketCode: string;
   status: string;
   isVip: boolean;
@@ -312,6 +316,7 @@ function mapAuth(payload: any): ApiAuthResponse {
 
 function mapTicketRow(r: any): ApiTicket {
   return {
+    id: String(r?.id ?? ""),
     ticketCode: String(r?.ticket_code ?? ""),
     status: String(r?.status ?? "confirmed"),
     isVip: Boolean(r?.is_vip),
@@ -423,6 +428,41 @@ export const api = {
         isVip: Boolean(r.is_vip),
       },
     };
+  },
+
+  cancelRegistration: async (id: string): Promise<void> => {
+    await request(`/api/registrations/${encodeURIComponent(id)}`, { method: "DELETE" });
+  },
+
+  /** Hesabı ve kişisel verileri sunucuda anonimleştirir, oturumu kapatır. */
+  deleteAccount: async (): Promise<void> => {
+    await request("/api/auth/me", { method: "DELETE" });
+    await setToken(null);
+    await setRefresh(null);
+  },
+
+  applyPrivate: async (input: {
+    fullName: string;
+    email: string;
+    phone?: string;
+    studentNo?: string;
+    department?: string;
+    expectation?: string;
+  }): Promise<{ code: string; status: string }> => {
+    const p: any = await request("/api/private/apply", {
+      method: "POST",
+      body: {
+        full_name: input.fullName,
+        email: input.email,
+        phone: input.phone,
+        student_no: input.studentNo,
+        department: input.department,
+        expectation: input.expectation,
+        kvkk_consent: true,
+      },
+    });
+    const d = p?.data ?? {};
+    return { code: String(d.code ?? ""), status: String(d.status ?? "pending") };
   },
 
   myTickets: async (): Promise<{ data: ApiTicket[] }> => {

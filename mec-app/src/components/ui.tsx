@@ -11,7 +11,8 @@ import {
   ViewStyle,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import Svg, { Circle, Path, Rect } from "react-native-svg";
+import Svg, { Circle, Path } from "react-native-svg";
+import QRCode from "react-native-qrcode-svg";
 import { colors, fonts, radius, space, type } from "../theme";
 
 /* ---------------------------------------------------------------- Icons */
@@ -291,39 +292,16 @@ export function Progress({ value, tone = "blue" }: { value: number; tone?: "blue
 /* ------------------------------------------------------------ Bar / QR */
 
 export function PseudoQR({ code, size = 168 }: { code: string; size?: number }) {
-  const cells = 21;
-  const cell = size / cells;
-  const hash = Array.from(code).reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) % 2147483647, 7);
-  const bits: boolean[] = [];
-  let seed = hash || 1;
-  for (let i = 0; i < cells * cells; i++) {
-    seed = (seed * 1103515245 + 12345) % 2147483648;
-    bits.push((seed >> 8) % 100 > 52);
-  }
-  const finder = (r: number, c: number) => {
-    const inBox = (r0: number, c0: number) =>
-      r >= r0 && r < r0 + 7 && c >= c0 && c < c0 + 7 &&
-      (r === r0 || r === r0 + 6 || c === c0 || c === c0 + 6 ||
-        (r >= r0 + 2 && r <= r0 + 4 && c >= c0 + 2 && c <= c0 + 4));
-    return inBox(0, 0) || inBox(0, cells - 7) || inBox(cells - 7, 0);
-  };
-  const squares = [];
-  for (let r = 0; r < cells; r++) {
-    for (let c = 0; c < cells; c++) {
-      const isFinder = finder(r, c);
-      const on = isFinder || bits[r * cells + c];
-      if (!on) continue;
-      squares.push(
-        <Rect key={`${r}-${c}`} x={c * cell} y={r * cell} width={cell} height={cell} fill={colors.bg} rx={cell * 0.18} />
-      );
-    }
-  }
   return (
     <View style={{ padding: 12, borderRadius: 14, backgroundColor: colors.white }}>
-      <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-        <Rect x={0} y={0} width={size} height={size} fill={colors.white} />
-        {squares}
-      </Svg>
+      <QRCode
+        value={code}
+        size={size}
+        color={colors.bg}
+        backgroundColor={colors.white}
+        quietZone={0}
+        ecl="M"
+      />
     </View>
   );
 }

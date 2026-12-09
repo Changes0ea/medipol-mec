@@ -42,3 +42,6 @@ backend/node_modules/
 backend/dist/
 backend/.env
 backend/var/
+
+# Repo kokune kazara kopyalanan PHP parcasi (mec-app disi)
+/app/

@@ -133,7 +133,7 @@ export default function EventDetailScreen({ route, navigation }: RootScreenProps
             <View style={{ flex: 1 }}>
               <Text style={[type.h4, { fontSize: 14 }]}>Bu etkinlik Private üyelere açık</Text>
               <Text style={[type.small, { marginTop: 2 }]}>
-                Private üyelikle 48 saat erken erişim ve kapalı masalara katılım kazanırsın.
+                Private üyelikle 48 saat erken erişim ve zirvelerde ön sıra kazanırsın.
               </Text>
             </View>
           </View>

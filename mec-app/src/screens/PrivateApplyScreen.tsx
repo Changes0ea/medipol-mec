@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Alert, StyleSheet, Text, View } from "react-native";
 import { colors, fonts, radius, space, type } from "../theme";
 import { Button, Card, Field, Icon, Pill } from "../components/ui";
 import { Screen } from "../components/Screen";
@@ -7,7 +7,13 @@ import { isValidEmail, isValidPhone } from "../lib/format";
 import { useApp } from "../context/AppContext";
 import type { RootScreenProps } from "../navigation/types";
 
-type Errors = Partial<Record<"name" | "email" | "phone" | "department" | "motivation" | "kvkk", string>>;
+type Errors = Partial<Record<"name" | "email" | "phone" | "department" | "kvkk", string>>;
+
+const EXPECTATIONS: Array<{ key: string; label: string }> = [
+  { key: "network", label: "Network" },
+  { key: "career", label: "Kariyer" },
+  { key: "impact", label: "Sosyal etki" },
+];
 
 export default function PrivateApplyScreen({ navigation }: RootScreenProps<"PrivateApply">) {
   const { user, submitPrivate, privateApplication } = useApp();
@@ -15,8 +21,7 @@ export default function PrivateApplyScreen({ navigation }: RootScreenProps<"Priv
   const [email, setEmail] = useState(user?.email ?? "");
   const [phone, setPhone] = useState("");
   const [department, setDepartment] = useState(user?.department ?? "");
-  const [linkedin, setLinkedin] = useState("");
-  const [motivation, setMotivation] = useState("");
+  const [expectation, setExpectation] = useState("");
   const [kvkk, setKvkk] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
@@ -30,7 +35,7 @@ export default function PrivateApplyScreen({ navigation }: RootScreenProps<"Priv
           </View>
           <Text style={[type.h2, { textAlign: "center", marginTop: 16 }]}>Başvurun alındı.</Text>
           <Text style={[type.body, { textAlign: "center", marginTop: 8 }]}>
-            Private ekibi formunu 2 iş günü içinde inceleyecek. Kısa görüşme daveti e-posta ile gelecek.
+            Başvurun yönetim kurulu tarafından değerlendirilir; sonuç e-posta ile bildirilir.
           </Text>
           <Pill label={privateApplication.code} tone="blue" style={{ marginTop: 16, alignSelf: "center" }} />
           <Button
@@ -51,19 +56,27 @@ export default function PrivateApplyScreen({ navigation }: RootScreenProps<"Priv
     if (!isValidEmail(email)) next.email = "Geçerli bir e-posta gir.";
     if (!isValidPhone(phone)) next.phone = "Geçerli bir telefon numarası gir.";
     if (!department.trim()) next.department = "Bölüm ve sınıf bilgisi zorunlu.";
-    if (motivation.trim().length < 60) next.motivation = "En az 60 karakter yaz.";
     if (!kvkk) next.kvkk = "Devam etmek için KVKK onayını işaretle.";
     setErrors(next);
     return Object.keys(next).length === 0;
   };
 
-  const onSubmit = () => {
+  const onSubmit = async () => {
     if (!validate()) return;
     setBusy(true);
-    setTimeout(() => {
-      submitPrivate({ name: name.trim(), email: email.trim(), motivation: motivation.trim() });
+    try {
+      await submitPrivate({
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        department: department.trim(),
+        expectation: expectation || undefined,
+      });
+    } catch (err) {
+      Alert.alert("Başvuru gönderilemedi", err instanceof Error ? err.message : "Tekrar dene.");
+    } finally {
       setBusy(false);
-    }, 500);
+    }
   };
 
   return (
@@ -71,17 +84,16 @@ export default function PrivateApplyScreen({ navigation }: RootScreenProps<"Priv
       <Text style={type.eyebrow}>2026–2027 başvuru dönemi</Text>
       <Text style={[type.h2, { marginTop: 8 }]}>Çembere katıl.</Text>
       <Text style={[type.body, { marginTop: 10 }]}>
-        Form yaklaşık 3 dakika sürer. Private üyelik; aktif katılım, merak ve topluluğa katkı
-        üzerinden değerlendirilir.
+        Form yaklaşık 1 dakika sürer. Ad, bölüm ve iletişim bilgin yeterli; ek belge, referans veya
+        geçmiş etkinlik şartı yok.
       </Text>
 
       <Card style={{ marginTop: 16, gap: 8 }}>
         <Text style={type.eyebrow}>Başvurmadan önce</Text>
         {[
-          "Formu eksiksiz doldur; eksik başvurular değerlendirmeye alınmaz.",
-          "Motivasyon metninde somut bir katkı alanı belirt.",
-          "Etkinlik geçmişini ve varsa referansını ekle.",
-          "Görüşme davetini 5 iş günü içinde e-postandan takip et.",
+          "Formu eksiksiz doldur; ad, bölüm ve iletişim yeterli.",
+          "Beklentini tek cümleyle seç (opsiyonel).",
+          "Sonucu e-posta üzerinden takip et.",
         ].map((t) => (
           <View key={t} style={styles.row}>
             <Icon name="check" size={12} color={colors.green} strokeWidth={2.4} />
@@ -119,24 +131,19 @@ export default function PrivateApplyScreen({ navigation }: RootScreenProps<"Priv
           placeholder="İşletme · 2. sınıf"
           error={errors.department}
         />
-        <Field
-          label="LinkedIn / portfolyo (opsiyonel)"
-          value={linkedin}
-          onChangeText={setLinkedin}
-          placeholder="https://linkedin.com/in/…"
-          autoCapitalize="none"
-          keyboardType="url"
-        />
-        <Field
-          label="Neden MEC Private?"
-          required
-          value={motivation}
-          onChangeText={setMotivation}
-          placeholder="Topluluğa nasıl katkı sunmak istediğini ve beklentini kısaca anlat."
-          multiline
-          error={errors.motivation}
-          hint={`${motivation.trim().length}/60 karakter · en az 60`}
-        />
+      </View>
+
+      <Text style={[type.eyebrow, { marginTop: space.lg }]}>Beklentin (opsiyonel)</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
+        {EXPECTATIONS.map((e) => (
+          <Button
+            key={e.key}
+            label={e.label}
+            size="sm"
+            variant={expectation === e.key ? "primary" : "ghost"}
+            onPress={() => setExpectation((v) => (v === e.key ? "" : e.key))}
+          />
+        ))}
       </View>
 
       <Button
@@ -153,13 +160,13 @@ export default function PrivateApplyScreen({ navigation }: RootScreenProps<"Priv
       {errors.kvkk ? <Text style={styles.error}>{errors.kvkk}</Text> : null}
       <Text style={styles.note}>
         Kişisel verilerimin MEC Private başvuru süreci kapsamında işlenmesine izin veriyorum.
-        Prototipte veriler yalnızca cihazında tutulur.
+        Başvurun merkezi sistemde saklanır; hesabını silerek kaldırabilirsin.
       </Text>
 
       <Button label="Başvuruyu gönder" icon="arrow" block loading={busy} onPress={onSubmit} style={{ marginTop: 18 }} />
 
       <Text style={styles.contact}>
-        Sorular için: private@medipolmec.com · Yanıt süresi 2 iş günü.
+        Sorular için: private@medipolmec.com
       </Text>
     </Screen>
   );

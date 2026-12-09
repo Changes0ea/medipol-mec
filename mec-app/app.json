@@ -14,14 +14,34 @@
       "backgroundColor": "#04070F"
     },
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.medipolmec.app",
       "buildNumber": "6",
       "infoPlist": {
         "CFBundleDisplayName": "MEC",
         "UIUserInterfaceStyle": "Dark",
-        "NSPhotoLibraryUsageDescription": "Profil fotoğrafı seçmek için galerine erişmemiz gerekiyor.",
         "NSCameraUsageDescription": "Etkinlik girişinde QR biletini okutmak için kameraya erişmemiz gerekiyor."
+      },
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyCollectedDataTypes": [],
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "C617.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "CA92.1"
+            ]
+          }
+        ]
       }
     },
     "android": {
@@ -55,6 +75,14 @@
         {
           "supportsBackgroundPlayback": false,
           "supportsPictureInPicture": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Etkinlik girişinde QR biletini okutmak için kameraya erişmemiz gerekiyor.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ]
     ],

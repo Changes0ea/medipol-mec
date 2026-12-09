@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Alert, Share, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Clipboard from "expo-clipboard";
@@ -24,6 +24,7 @@ export default function TicketScreen({ route, navigation }: RootScreenProps<"Tic
   }
 
   const waitlist = app.status === "WAITLIST";
+  const [cancelling, setCancelling] = useState(false);
 
   const onCancel = () => {
     Alert.alert(
@@ -34,9 +35,16 @@ export default function TicketScreen({ route, navigation }: RootScreenProps<"Tic
         {
           text: "İptal et",
           style: "destructive",
-          onPress: () => {
-            cancelApplication(app.code);
-            navigation.goBack();
+          onPress: async () => {
+            setCancelling(true);
+            try {
+              await cancelApplication(app.code);
+              navigation.goBack();
+            } catch (err) {
+              Alert.alert("İptal edilemedi", err instanceof Error ? err.message : "Tekrar dene.");
+            } finally {
+              setCancelling(false);
+            }
           },
         },
       ]
@@ -110,19 +118,18 @@ export default function TicketScreen({ route, navigation }: RootScreenProps<"Tic
             })
           }
         />
-        <Button label="İptal et" variant="danger" size="sm" onPress={onCancel} />
+        <Button label="İptal et" variant="danger" size="sm" loading={cancelling} onPress={onCancel} />
       </View>
 
       <View style={styles.noteCard}>
         <Icon name="wifiOff" size={16} color={colors.green} />
         <Text style={[type.tiny, { flex: 1 }]}>
-          Bilet cihazında imzalı olarak saklanır. Etkinlik alanında internet olmasa da QR kod
-          gösterilebilir.
-        </Text>
+          Biletin cihazında saklanır ve internet olmasa da QR kodu gösterebilirsin. Girişte kod,
+          görevli tarafından çevrimiçi doğrulanır.</Text>
       </View>
 
       <Button
-        label="Takvime ekle"
+        label="Etkinliği paylaş"
         icon="calendar"
         block
         variant="ghost"
