@@ -141,6 +141,14 @@ jobs:
           body: |
             Sideloadly ile telefona kurulabilecek imzasız IPA (Apple Developer hesabı gerekmez).
 
+            Bu yapı (build 6) şunları içerir:
+            - Gerçek QR kod (kamera ile okunabilir)
+            - Hesap silme: uygulama içi + hesap-silme.html
+            - Demo/test metinleri temizlendi
+            - MEC Private web ile hizalandı (5 ayrıcalık, sade form)
+            - Bilet iptali sunucuda; auth hayalet kullanıcı düzeltmesi
+            - Gizlilik: privacyManifests, usesNonExemptEncryption=false
+
             Kurulum: `mec-app/SIDELOADLY.md`
           files: |
             mec-app/MedipolMEC-unsigned.ipa
