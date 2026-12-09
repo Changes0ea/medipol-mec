@@ -1,0 +1,63 @@
+{
+  "project": "Medipol MEC",
+  "version": "1.3.2",
+  "platforms": ["ios", "android"],
+  "backend": {
+    "url": "https://medipolmec.com.tr",
+    "health_check": "https://medipolmec.com.tr/api/health",
+    "status": "pass",
+    "verified_at": "2026-12-10",
+    "note": "Canlı API 200 döndürüyor; /api/health ok:true"
+  },
+  "demo_account": {
+    "email": "appreview@medipolmec.com.tr",
+    "password": "MecReview!2026#Kt9",
+    "status": "pass",
+    "verified_at": "2026-12-10",
+    "note": "Canlı sunucuda kayıt + giriş + /auth/me + /registrations/me test edildi (200)"
+  },
+  "account_deletion": {
+    "in_app": "Profil → Hesabımı sil",
+    "api": "DELETE /api/auth/me",
+    "web_page": "https://medipolmec.com.tr/hesap-silme.html",
+    "status": "pass",
+    "verified_at": "2026-12-10",
+    "note": "Canlı test: 200 anonimleştirme sonrası giriş 401"
+  },
+  "privacy_policy": {
+    "url": "https://medipolmec.com.tr/kvkk-aydinlatma.html",
+    "in_app": "Profil → Gizlilik politikası ve KVKK",
+    "status": "pass"
+  },
+  "encryption": {
+    "usesNonExemptEncryption": false,
+    "status": "pass"
+  },
+  "privacy_manifest": {
+    "present": true,
+    "types": ["NSPrivacyAccessedAPICategoryFileTimestamp", "NSPrivacyAccessedAPICategoryUserDefaults"],
+    "status": "pass"
+  },
+  "screenshots": {
+    "dir": "store-screens/",
+    "size": "1290x2796",
+    "count": 7,
+    "status": "pass",
+    "note": "Gerçek uygulama ekranları; splash/login ekranı değil"
+  },
+  "listing_claims": {
+    "status": "pass",
+    "note": "Açıklama yalnızca çalışan özellikleri listeliyor; vaat edilen ama olmayan özellik yok"
+  },
+  "third_party_sdks": {
+    "ads": false,
+    "analytics": false,
+    "crash_reporting": false,
+    "status": "pass"
+  },
+  "open_items": [
+    "Apple Developer Program üyeliği + App Store Connect uygulama kaydı (kullanıcı yapacak)",
+    "İmzalı IPA (EAS build veya Sideloadly) — imzasız IPA Actions artifact olarak üretiliyor",
+    "Google Play yeni kişisel hesap ise 12 tester × 14 gün kapalı test"
+  ]
+}
