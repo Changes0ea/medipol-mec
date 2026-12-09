@@ -23,6 +23,8 @@ jobs:
     # kurulu en yeni Xcode (26.x varsa) seçilir.
     runs-on: macos-15
     timeout-minutes: 60
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: mec-app
@@ -130,3 +132,17 @@ jobs:
             mec-app/sha256.txt
           if-no-files-found: error
           retention-days: 30
+
+      - name: GitHub Release'e ekle
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.3.2
+          name: Medipol MEC v1.3.2 (imzasız IPA)
+          body: |
+            Sideloadly ile telefona kurulabilecek imzasız IPA (Apple Developer hesabı gerekmez).
+
+            Kurulum: `mec-app/SIDELOADLY.md`
+          files: |
+            mec-app/MedipolMEC-unsigned.ipa
+            mec-app/sha256.txt
+          fail_on_unmatched_files: false

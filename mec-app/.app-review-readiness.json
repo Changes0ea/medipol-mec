@@ -55,6 +55,14 @@
     "crash_reporting": false,
     "status": "pass"
   },
+  "accepted_risks": [
+    {
+      "id": "WEB-LOCAL-STORAGE",
+      "where": "assets/games/oyun1.html (ve diğer mini oyunlar)",
+      "detail": "localStorage yalnızca oyunun en yüksek skorunu (sayı) tutar; kişisel veri, token veya kimlik bilgisi saklanmaz.",
+      "decision": "kabul edildi"
+    }
+  ],
   "open_items": [
     "Apple Developer Program üyeliği + App Store Connect uygulama kaydı (kullanıcı yapacak)",
     "İmzalı IPA (EAS build veya Sideloadly) — imzasız IPA Actions artifact olarak üretiliyor",
