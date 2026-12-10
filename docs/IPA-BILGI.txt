@@ -1,0 +1,47 @@
+Medipol MEC — iOS IPA (imzasız)
+================================
+
+Tarih        : 2026-12-10
+Dosya        : MedipolMEC-unsigned.ipa
+Boyut        : 16.3 MB
+SHA256       : bdd8ec22b18d9fb9380e2981ad241e1c60bc1d6c9aa783537a4a0ff6d3649ed2
+
+Doğrulanan IPA içeriği
+----------------------
+Bundle ID    : com.medipolmec.app
+Sürüm        : 1.3.2 (build 6)
+Görünen ad   : MEC
+Min. iOS     : 16.4
+Cihaz ailesi : iPhone (UIDeviceFamily = 1)
+Mimari       : arm64 (Mach-O)
+Kamera izni  : "Etkinlik girişinde QR biletini okutmak için kameraya erişmemiz gerekiyor."
+PrivacyInfo  : var (NSPrivacyAccessedAPITypes, NSPrivacyCollectedDataTypes, NSPrivacyTracking)
+
+Nerede
+------
+1) Bu bilgisayar : C:\Users\Xaser\Downloads\MedipolMEC-unsigned.ipa
+2) GitHub Release: https://github.com/Changes0ea/medipol-mec/releases/tag/v1.3.2
+   (Release üzerindeki dosyanın SHA256'sı yukarıdakiyle aynı — GitHub doğruladı)
+
+Kurulum (özet)
+--------------
+1. iTunes (apple.com'dan, Store sürümü DEĞİL) + Sideloadly kur.
+2. iPhone'u kabloyla bağla, "Bu bilgisayara güven" seç.
+3. Sideloadly'ye IPA'yı sürükle, kendi Apple ID'ni gir, Start.
+4. Telefonda: Ayarlar → Genel → VPN ve Cihaz Yönetimi → (Apple ID) → Güven
+5. Ayarlar → Gizlilik ve Güvenlik → Geliştirici Modu → Aç (cihaz yeniden başlar)
+Ayrıntılı anlatım: mec-app/SIDELOADLY.md
+
+Notlar
+------
+- Ücretsiz Apple ID ile imza 7 gün geçerlidir; aynı IPA'yı tekrar imzalamak yeterli.
+- Apple Developer hesabı (99 $/yıl) varsa aynı IPA 1 yıl çalışır ve App Store'a yüklenebilir.
+
+Mağaza (App Store) için hazır olanlar
+-------------------------------------
+- Mağaza metinleri, anahtar kelimeler, gizlilik beyanı : docs/APP-STORE-YAYIN.md
+- 7 ekran görüntüsü (1290x2796)                      : mec-app/store-screens/
+- Hazırlık kontrolü (7/7 manuel kontrol işaretli)     : mec-app/.app-review-readiness.json
+- Demo hesap (canlı doğrulandı)                       : appreview@medipolmec.com.tr / MecReview!2026#Kt9
+- Hesap silme sayfası                                 : https://medipolmec.com.tr/hesap-silme.html
+- Şifreleme beyanı                                    : usesNonExemptEncryption = false
