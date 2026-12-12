@@ -144,12 +144,14 @@ jobs:
       - name: GitHub Release'e ekle
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.3
-          name: Medipol MEC v1.3.3 (imzasız IPA)
+          tag_name: v1.3.4
+          name: Medipol MEC v1.3.4 (imzasız IPA)
           body: |
             Sideloadly ile telefona kurulabilecek imzasız IPA (Apple Developer hesabı gerekmez).
 
-            Bu yapı (build 7) şunları içerir:
+            Bu yapı (build 8) şunları içerir:
+            - Tanıtım turu ve doğum günü kartı artık TÜM ekranlarda açılır
+            - Doğum günü kartı: 12 Aralık — Malik Hacıoğlu
             - Yeni offline oyun merkezi: MEC Blast, MEC Words, Catoku, Startup 2048
             - Canlı ana ekran: karşılama, ücretsiz etkinlik geri sayımı, QR bilet kısayolu
             - 3 adımlı tanıtım turu ve öğretici rehber (coach marks)

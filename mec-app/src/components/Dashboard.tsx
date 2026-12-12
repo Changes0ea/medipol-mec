@@ -8,14 +8,11 @@ import { getDeviceId } from "../lib/device";
 import { loadJSON, saveJSON } from "../lib/storage";
 import { dateShort, nextEvent } from "../lib/format";
 import { useCountdown } from "../context/AppContext";
-import Onboarding from "./Onboarding";
 import CoachMarks, { type CoachStep } from "./CoachMarks";
-import BirthdayCard, { type BirthdayPerson } from "./BirthdayCard";
 import type { TabScreenProps } from "../navigation/types";
 
-const ONBOARD_KEY = "mec.onboard.v2";
 const COACH_KEY = "mec.coach.v2";
-const BDAY_KEY = "mec.bday.v2";
+const ONBOARD_KEY = "mec.onboard.v2";
 
 type BoardRow = { rank: number; name: string; score: number; badge?: string | null };
 
@@ -33,9 +30,7 @@ export default function Dashboard({ navigation }: { navigation: TabScreenProps<"
 
   const [board, setBoard] = useState<BoardRow[]>([]);
   const [week, setWeek] = useState("");
-  const [birthday, setBirthday] = useState<BirthdayPerson | null>(null);
 
-  const [showOnboard, setShowOnboard] = useState(false);
   const [showCoach, setShowCoach] = useState(false);
 
   const ticketRef = useRef<View | null>(null);
@@ -48,21 +43,31 @@ export default function Dashboard({ navigation }: { navigation: TabScreenProps<"
     return list.length > 0 ? list[list.length - 1] : null;
   }, [applications]);
 
-  /* ------------------------------------------------------------- ilk açılış */
+  /* ------------------------------------------------------------ öğretici rehber */
   useEffect(() => {
     let alive = true;
-    (async () => {
+    let timer: ReturnType<typeof setInterval> | null = null;
+
+    const check = async (): Promise<boolean> => {
       const onboard = await loadJSON<{ done: boolean }>(ONBOARD_KEY, { done: false });
-      if (!alive) return;
-      if (!onboard.done) {
-        setShowOnboard(true);
-        return;
-      }
+      if (!alive) return true;
+      // Tanıtım turu bitmeden rehber açılmaz (GlobalOverlays ile çakışmasın).
+      if (!onboard.done) return false;
       const coach = await loadJSON<{ done: boolean }>(COACH_KEY, { done: false });
       if (alive && !coach.done) setShowCoach(true);
+      return true;
+    };
+
+    (async () => {
+      if (await check()) return;
+      timer = setInterval(async () => {
+        if (await check() && timer) clearInterval(timer);
+      }, 800);
     })();
+
     return () => {
       alive = false;
+      if (timer) clearInterval(timer);
     };
   }, []);
 
@@ -77,16 +82,6 @@ export default function Dashboard({ navigation }: { navigation: TabScreenProps<"
         const overall = home?.games?.top ?? [];
         setBoard(overall.slice(0, 3));
         setWeek(String(home?.games?.week ?? ""));
-        const people: BirthdayPerson[] = home?.birthday?.celebrations ?? [];
-        if (people.length > 0) {
-          const today = String(home?.birthday?.date ?? new Date().toISOString().slice(0, 10));
-          const seen = await loadJSON<string[]>(`${BDAY_KEY}.${today}`, []);
-          const candidate = people.find((p) => !seen.includes(p.id));
-          if (candidate && alive) {
-            setBirthday(candidate);
-            await saveJSON(`${BDAY_KEY}.${today}`, [...seen, candidate.id]);
-          }
-        }
       } catch {
         /* çevrimdışı: sessizce geç */
       }
@@ -94,12 +89,6 @@ export default function Dashboard({ navigation }: { navigation: TabScreenProps<"
     return () => {
       alive = false;
     };
-  }, []);
-
-  const finishOnboard = useCallback(async () => {
-    setShowOnboard(false);
-    await saveJSON(ONBOARD_KEY, { done: true, at: Date.now() });
-    setShowCoach(true);
   }, []);
 
   const finishCoach = useCallback(async () => {
@@ -264,9 +253,7 @@ export default function Dashboard({ navigation }: { navigation: TabScreenProps<"
         </Card>
       </View>
 
-      <Onboarding visible={showOnboard} onDone={finishOnboard} />
-      <CoachMarks visible={showCoach && !showOnboard} steps={steps} onDone={finishCoach} />
-      <BirthdayCard person={birthday} visible={birthday !== null} onClose={() => setBirthday(null)} />
+      <CoachMarks visible={showCoach} steps={steps} onDone={finishCoach} />
     </View>
   );
 }

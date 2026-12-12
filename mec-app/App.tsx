@@ -13,6 +13,7 @@ import { AppProvider, useApp } from "./src/context/AppContext";
 import { colors, fonts } from "./src/theme";
 import { Icon } from "./src/components/ui";
 import LaunchSplash from "./src/components/LaunchSplash";
+import GlobalOverlays from "./src/components/GlobalOverlays";
 import type { RootStackParamList, TabParamList } from "./src/navigation/types";
 
 import FeedScreen from "./src/screens/FeedScreen";
@@ -152,6 +153,8 @@ function Root() {
           <ActivityIndicator color={colors.blue} />
         </View>
       )}
+
+      <GlobalOverlays />
 
       {!splashDone ? (
         <LaunchSplash
