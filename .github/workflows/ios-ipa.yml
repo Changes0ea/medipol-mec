@@ -144,17 +144,19 @@ jobs:
       - name: GitHub Release'e ekle
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.2
-          name: Medipol MEC v1.3.2 (imzasız IPA)
+          tag_name: v1.3.3
+          name: Medipol MEC v1.3.3 (imzasız IPA)
           body: |
             Sideloadly ile telefona kurulabilecek imzasız IPA (Apple Developer hesabı gerekmez).
 
-            Bu yapı (build 6) şunları içerir:
-            - Gerçek QR kod (kamera ile okunabilir)
-            - Hesap silme: uygulama içi + hesap-silme.html
-            - Demo/test metinleri temizlendi
-            - MEC Private web ile hizalandı (5 ayrıcalık, sade form)
-            - Bilet iptali sunucuda; auth hayalet kullanıcı düzeltmesi
+            Bu yapı (build 7) şunları içerir:
+            - Yeni offline oyun merkezi: MEC Blast, MEC Words, Catoku, Startup 2048
+            - Canlı ana ekran: karşılama, ücretsiz etkinlik geri sayımı, QR bilet kısayolu
+            - 3 adımlı tanıtım turu ve öğretici rehber (coach marks)
+            - Ekip doğum günü kartı (günde bir kez, konfetili)
+            - Editorial görsel dil: lacivert/platin/buz mavisi, neon gölge yok
+            - Haftalık oyun sıralaması (skorlar bağlantı gelince senkron)
+            - QR kod (kamera ile okunabilir), hesap silme, bilet iptali
             - Gizlilik: privacyManifests, usesNonExemptEncryption=false
 
             Kurulum: `mec-app/SIDELOADLY.md`

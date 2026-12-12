@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081226">
+<title>Startup 2048 — Girişimcilik Evrimi · Medipol MEC</title>
+<style>
+:root{--navy:#081226;--panel:#0F1E3A;--line:rgba(255,255,255,.08);--silver:#E2E8F0;--muted:#94A3B8;--ice:#38BDF8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:var(--navy);color:var(--silver);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:14px 14px calc(14px + env(safe-area-inset-bottom));user-select:none;overscroll-behavior:none}
+header{width:100%;max-width:440px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.04em;font-size:.78rem}
+.brand img{width:28px;height:28px;border-radius:7px}
+.brand b{color:var(--ice)}
+h1{font-size:.95rem;margin:0;font-weight:600}
+.stats{width:100%;max-width:440px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.stat{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 10px}
+.stat span{display:block;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.stat b{font-size:1.05rem;font-variant-numeric:tabular-nums;color:#fff}
+#board{width:min(94vw,440px);aspect-ratio:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:8px;padding:8px;background:#0b1730;border:1px solid var(--line);border-radius:16px;touch-action:none;position:relative}
+.tile{position:relative;border-radius:9px;background:rgba(255,255,255,.04);display:grid;place-items:center;font-family:Sora,Inter,system-ui,sans-serif;font-weight:700;text-align:center;line-height:1.1;padding:2px;transition:background .12s,transform .12s}
+.tile[data-v]{border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.tile small{display:block;font-family:Inter,system-ui,sans-serif;font-size:.44rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.72;margin-top:2px}
+.tile b{font-size:clamp(.62rem,2.6vw,.92rem);letter-spacing:-.02em}
+.tile.new{animation:appear .18s ease}
+.tile.merged{animation:merge .22s ease}
+@keyframes appear{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes merge{0%{transform:scale(1)}50%{transform:scale(1.14)}100%{transform:scale(1)}}
+.bar{width:min(94vw,440px);display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:12px;flex-wrap:wrap}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(255,255,255,.16);font-weight:600;font-size:.82rem;display:inline-flex;align-items:center;gap:7px}
+.btn.primary{background:var(--ice);border-color:var(--ice);color:#04121f}
+.btn[disabled]{opacity:.38;pointer-events:none}
+.hint{font-size:.72rem;color:var(--muted);text-align:center;max-width:440px;margin-top:10px;line-height:1.6}
+.chain{width:min(94vw,440px);display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:.62rem;color:var(--muted)}
+.chain span{border:1px solid var(--line);border-radius:999px;padding:3px 8px}
+.chain span.on{border-color:var(--ice);color:var(--ice);background:rgba(56,189,248,.1)}
+.overlay{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(4,10,22,.82);backdrop-filter:blur(6px)}
+.overlay[hidden]{display:none}
+.sheet{width:min(360px,100%);background:var(--panel);border:1px solid rgba(56,189,248,.28);border-radius:18px;padding:24px;text-align:center}
+.sheet h2{font-size:1.4rem;margin:0 0 6px}
+.sheet p{color:var(--muted);font-size:.86rem;margin:0 0 16px}
+.sheet .big{font-size:1.9rem;color:var(--ice);font-weight:700;margin:6px 0 14px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span aria-hidden="true" style="width:28px;height:28px;border-radius:7px;background:#38BDF8;display:inline-block"></span>MEDIPOL <b>MEC</b></div>
+  <h1>Startup 2048</h1>
+</header>
+
+<div class="stats">
+  <div class="stat"><span>Puan</span><b id="score">0</b></div>
+  <div class="stat"><span>En iyi</span><b id="best">0</b></div>
+  <div class="stat"><span>Aşama</span><b id="stage">Fikir</b></div>
+</div>
+
+<div id="board" aria-label="4'e 4 Startup 2048 tahtası" tabindex="0"></div>
+
+<div class="chain" id="chain" aria-label="Girişimcilik evrim zinciri"></div>
+
+<div class="bar">
+  <button class="btn" id="undo" type="button">Geri al (1)</button>
+  <button class="btn" id="restart" type="button">Yeni oyun</button>
+  
+</div>
+<p class="hint">Kaydır veya ok tuşlarını kullan. 2048'de oyun bitmez; <b>Sonsuz Mod</b> devam eder. Oyun başına <b>1 geri alma</b> hakkın var. Otomatik kaydedilir.</p>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet">
+    <h2 id="ovTitle">Hamle kalmadı</h2>
+    <p id="ovText">Tahta doldu. Yeni oyunla rekoru kırmayı dene.</p>
+    <div class="big" id="ovScore">0</div>
+    <button class="btn primary" id="ovAgain" type="button" style="width:100%">Yeniden oyna</button>
+  </div>
+</div>
+
+
+<script>
+(function(){
+  "use strict";
+  var N = 4;
+  var SAVE_KEY = "mec.2048.save.v1";
+  var BEST_KEY = "mec.game.startup_2048.best";
+
+  var LABELS = {
+    2: "Fikir", 4: "Ekip", 8: "Prototip", 16: "Yatırım", 32: "Lansman",
+    64: "Büyüme", 128: "Ölçek", 256: "Pazar", 512: "Pazar Lideri",
+    1024: "Unicorn Yolu", 2048: "Unicorn", 4096: "Decacorn", 8192: "Efsane"
+  };
+  var CHAIN = [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096];
+
+  var boardEl = document.getElementById("board");
+  var scoreEl = document.getElementById("score");
+  var bestEl = document.getElementById("best");
+  var stageEl = document.getElementById("stage");
+  var overlay = document.getElementById("overlay");
+  var undoBtn = document.getElementById("undo");
+  var chainEl = document.getElementById("chain");
+
+  var state = { grid: [], score: 0, best: 0, undo: null, undoUsed: false, over: false, reached: 2048, moves: 0 };
+
+  function readJSON(key, fallback) {
+    try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; }
+    catch (e) { return fallback; }
+  }
+  function writeJSON(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} }
+
+  function empty() { return Array.from({ length: N * N }, function () { return 0; }); }
+
+  function addRandom(grid) {
+    var free = [];
+    for (var i = 0; i < grid.length; i++) if (!grid[i]) free.push(i);
+    if (!free.length) return;
+    var idx = free[Math.floor(Math.random() * free.length)];
+    grid[idx] = Math.random() < 0.9 ? 2 : 4;
+  }
+
+  function colorFor(v) {
+    if (v >= 4096) return { bg: "#E2E8F0", ink: "#081226" };
+    if (v >= 2048) return { bg: "#38BDF8", ink: "#04121f" };
+    if (v >= 512) return { bg: "#0EA5E9", ink: "#04121f" };
+    if (v >= 128) return { bg: "#1d4ed8", ink: "#fff" };
+    if (v >= 32) return { bg: "#1e40af", ink: "#fff" };
+    if (v >= 8) return { bg: "#1e3a8a", ink: "#fff" };
+    return { bg: "#16294a", ink: "#E2E8F0" };
+  }
+
+  function maxTile() {
+    return state.grid.reduce(function (m, v) { return Math.max(m, v); }, 0);
+  }
+
+  function paint(animNew, animMerge) {
+    boardEl.innerHTML = "";
+    var max = maxTile();
+    state.grid.forEach(function (v, i) {
+      var d = document.createElement("div");
+      d.className = "tile";
+      if (v) {
+        var c = colorFor(v);
+        d.dataset.v = String(v);
+        d.style.background = c.bg;
+        d.style.color = c.ink;
+        var label = LABELS[v] || "Ölçek";
+        d.innerHTML = "<div><b>" + (v >= 1024 ? v : v) + "</b><small>" + label + "</small></div>";
+        if (animNew && animNew.indexOf(i) !== -1) d.classList.add("new");
+        if (animMerge && animMerge.indexOf(i) !== -1) d.classList.add("merged");
+      }
+      boardEl.appendChild(d);
+    });
+    scoreEl.textContent = Number(state.score).toLocaleString("tr-TR");
+    bestEl.textContent = Number(state.best).toLocaleString("tr-TR");
+    stageEl.textContent = LABELS[max] || "Fikir";
+    undoBtn.disabled = state.undoUsed || !state.undo;
+    renderChain(max);
+  }
+
+  function renderChain(max) {
+    chainEl.innerHTML = CHAIN.map(function (v) {
+      return "<span class=\"" + (max >= v ? "on" : "") + "\">" + (LABELS[v] || v) + "</span>";
+    }).join("");
+  }
+
+  function clone() { return { grid: state.grid.slice(), score: state.score }; }
+
+  function slide(line) {
+    var vals = line.filter(function (v) { return v; });
+    var out = [];
+    var merged = false;
+    var gained = 0;
+    for (var i = 0; i < vals.length; i++) {
+      if (vals[i] === vals[i + 1]) {
+        out.push(vals[i] * 2);
+        gained += vals[i] * 2;
+        merged = true;
+        i++;
+      } else {
+        out.push(vals[i]);
+      }
+    }
+    while (out.length < N) out.push(0);
+    return { line: out, gained: gained, merged: merged };
+  }
+
+  function move(dir) {
+    if (state.over) return;
+    var before = clone();
+    var moved = false;
+    var gained = 0;
+    var mergedAny = false;
+
+    for (var i = 0; i < N; i++) {
+      var line = [];
+      for (var j = 0; j < N; j++) {
+        var r = dir === "left" || dir === "right" ? i : j;
+        var c = dir === "left" || dir === "right" ? j : i;
+        line.push(state.grid[r * N + c]);
+      }
+      if (dir === "right" || dir === "down") line.reverse();
+      var res = slide(line);
+      if (dir === "right" || dir === "down") res.line.reverse();
+      gained += res.gained;
+      if (res.merged) mergedAny = true;
+      for (var k = 0; k < N; k++) {
+        var r2 = dir === "left" || dir === "right" ? i : k;
+        var c2 = dir === "left" || dir === "right" ? k : i;
+        if (state.grid[r2 * N + c2] !== res.line[k]) moved = true;
+        state.grid[r2 * N + c2] = res.line[k];
+      }
+    }
+
+    if (!moved) return;
+
+    state.undo = before;
+    state.undoUsed = false;
+    state.moves += 1;
+    state.score += gained;
+    addRandom(state.grid);
+    // "new" hücresini bul
+    var animNew = [];
+    for (var x = 0; x < state.grid.length; x++) if (state.grid[x] && !before.grid[x]) animNew.push(x);
+
+    var newMax = maxTile();
+    if (newMax > state.reached) {
+      state.reached = newMax;
+      if (LABELS[newMax]) {
+        stageEl.textContent = LABELS[newMax];
+      }
+    }
+    if (state.score > state.best) state.best = state.score;
+
+    paint(animNew, []);
+    save();
+    if (window.MECGames) window.MECGames.submit("startup_2048", state.score, { level: newMax, meta: { moves: state.moves } });
+
+    if (!canMove()) {
+      state.over = true;
+      finish();
+    }
+  }
+
+  function canMove() {
+    for (var i = 0; i < state.grid.length; i++) {
+      if (!state.grid[i]) return true;
+      var r = Math.floor(i / N), c = i % N;
+      if (c < N - 1 && state.grid[i] === state.grid[i + 1]) return true;
+      if (r < N - 1 && state.grid[i] === state.grid[i + N]) return true;
+    }
+    return false;
+  }
+
+  function undo() {
+    if (state.undoUsed || !state.undo) return;
+    state.grid = state.undo.grid.slice();
+    state.score = state.undo.score;
+    state.undo = null;
+    state.undoUsed = true;
+    state.over = false;
+    overlay.hidden = true;
+    paint([], []);
+    save();
+  }
+
+  function newGame() {
+    state.grid = empty();
+    state.score = 0;
+    state.undo = null;
+    state.undoUsed = false;
+    state.over = false;
+    state.reached = 2;
+    state.moves = 0;
+    addRandom(state.grid);
+    addRandom(state.grid);
+    overlay.hidden = true;
+    paint([], []);
+    save();
+  }
+
+  function save() {
+    writeJSON(SAVE_KEY, {
+      grid: state.grid, score: state.score, best: state.best,
+      undoUsed: state.undoUsed, over: state.over, reached: state.reached, moves: state.moves
+    });
+    if (window.MECGames) window.MECGames.setBest("startup_2048", state.best);
+  }
+
+  function load() {
+    var saved = readJSON(SAVE_KEY, null);
+    var best = Number(localStorage.getItem(BEST_KEY) || 0) || 0;
+    if (saved && Array.isArray(saved.grid) && saved.grid.length === 16) {
+      state.grid = saved.grid;
+      state.score = Number(saved.score) || 0;
+      state.best = Math.max(best, Number(saved.best) || 0);
+      state.undoUsed = !!saved.undoUsed;
+      state.over = !!saved.over;
+      state.reached = Number(saved.reached) || 2;
+      state.moves = Number(saved.moves) || 0;
+      if (!state.grid.some(Boolean)) newGame();
+    } else {
+      newGame();
+    }
+  }
+
+  function finish() {
+    document.getElementById("ovScore").textContent = Number(state.score).toLocaleString("tr-TR") + " puan";
+    document.getElementById("ovText").textContent = "En yüksek aşama: " + (LABELS[maxTile()] || "Fikir") + " · " + state.moves + " hamle.";
+    overlay.hidden = false;
+    save();
+  }
+
+  var touchStart = null;
+  boardEl.addEventListener("pointerdown", function (e) { touchStart = { x: e.clientX, y: e.clientY }; });
+  boardEl.addEventListener("pointerup", function (e) {
+    if (!touchStart) return;
+    var dx = e.clientX - touchStart.x, dy = e.clientY - touchStart.y;
+    touchStart = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? "right" : "left");
+    else move(dy > 0 ? "down" : "up");
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var map = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", a: "left", d: "right", w: "up", s: "down" };
+    var dir = map[e.key];
+    if (!dir) return;
+    e.preventDefault();
+    move(dir);
+  });
+
+  document.getElementById("restart").addEventListener("click", newGame);
+  document.getElementById("ovAgain").addEventListener("click", newGame);
+  undoBtn.addEventListener("click", undo);
+
+  load();
+  paint([], []);
+  if (state.over) finish();
+})();
+</script>
+
+<script>
+(function () {
+  var GAME = "startup_2048";
+  var SAVE = "mec.2048.save.v1";
+  var last = -1;
+  function post() {
+    try {
+      var raw = localStorage.getItem(SAVE);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      var score = Math.max(0, Math.floor(Number(data && data.score) || 0));
+      if (score === last) return;
+      last = score;
+      var payload = JSON.stringify({ type: "mec-score", id: GAME, score: score });
+      if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
+        window.ReactNativeWebView.postMessage(payload);
+      }
+    } catch (e) {}
+  }
+  setInterval(post, 2500);
+  window.addEventListener("pagehide", post);
+  post();
+})();
+</script>
+</body>
+</html>

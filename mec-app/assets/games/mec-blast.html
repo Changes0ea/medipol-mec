@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081226">
+<title>MEC Blast — Offline Blok Oyunu · Medipol MEC</title>
+<style>
+:root{--navy:#081226;--panel:#0F1E3A;--line:rgba(255,255,255,.08);--silver:#E2E8F0;--muted:#94A3B8;--ice:#38BDF8;--ice-soft:#7DD3FC}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;min-height:100dvh;background:var(--navy);color:var(--silver);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:14px 14px calc(14px + env(safe-area-inset-bottom));user-select:none;overscroll-behavior:none}
+header{width:100%;max-width:480px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.04em;font-size:.78rem}
+.brand img{width:28px;height:28px;border-radius:7px}
+.brand b{color:var(--ice)}
+h1{font-size:.95rem;margin:0;letter-spacing:.02em;font-weight:600}
+.stats{width:100%;max-width:480px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.stat{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 10px}
+.stat span{display:block;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.stat b{font-size:1.05rem;font-variant-numeric:tabular-nums;color:#fff}
+#combo{color:var(--ice)}
+.board-wrap{position:relative;width:min(94vw,460px);aspect-ratio:1;touch-action:none}
+#board{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:4px;padding:6px;background:#0b1730;border:1px solid var(--line);border-radius:16px}
+.cell{border-radius:7px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.03);transition:background .12s}
+.cell.filled{border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.cell.preview{background:rgba(56,189,248,.22);border-color:rgba(56,189,248,.5)}
+.cell.bad{background:rgba(255,107,129,.16);border-color:rgba(255,107,129,.4)}
+.cell.pop{animation:pop .22s ease}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(.72);filter:brightness(1.7)}100%{transform:scale(1)}}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:4}
+.tray{width:min(94vw,460px);display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;min-height:104px}
+.piece{position:relative;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel);border-radius:12px;min-height:100px;touch-action:none;cursor:grab}
+.piece:active{cursor:grabbing}
+.piece.used{opacity:.28;pointer-events:none}
+.piece .mini{display:grid;gap:3px}
+.piece .mini i{width:15px;height:15px;border-radius:4px;display:block}
+.ghost{position:fixed;z-index:60;pointer-events:none;display:grid;gap:4px;opacity:.92;transform:translate(-50%,-50%)}
+.ghost i{width:var(--cw,40px);height:var(--cw,40px);border-radius:7px}
+.bar{width:min(94vw,460px);display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:12px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(255,255,255,.16);font-weight:600;font-size:.82rem;display:inline-flex;align-items:center;gap:7px}
+.btn.primary{background:var(--ice);border-color:var(--ice);color:#04121f}
+.btn:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+.hint{font-size:.72rem;color:var(--muted);text-align:center;max-width:460px;margin-top:8px;line-height:1.5}
+.overlay{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(4,10,22,.8);backdrop-filter:blur(6px)}
+.overlay[hidden]{display:none}
+.sheet{width:min(360px,100%);background:var(--panel);border:1px solid rgba(56,189,248,.28);border-radius:18px;padding:24px;text-align:center}
+.sheet h2{font-size:1.4rem;margin:0 0 6px}
+.sheet p{color:var(--muted);font-size:.86rem;margin:0 0 16px}
+.sheet .big{font-size:2rem;color:var(--ice);font-weight:700;margin:6px 0 14px}
+.combo-float{position:fixed;z-index:70;font-weight:800;color:var(--ice);font-size:1.4rem;pointer-events:none;animation:floatUp .9s ease forwards}
+@keyframes floatUp{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-46px)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span aria-hidden="true" style="width:28px;height:28px;border-radius:7px;background:#38BDF8;display:inline-block"></span>MEDIPOL <b>MEC</b></div>
+  <h1>MEC Blast</h1>
+</header>
+
+<div class="stats">
+  <div class="stat"><span>Puan</span><b id="score">0</b></div>
+  <div class="stat"><span>En iyi</span><b id="best">0</b></div>
+  <div class="stat"><span>Kombo</span><b id="combo">x1</b></div>
+</div>
+
+<div class="board-wrap">
+  <div id="board" aria-label="8'e 8 oyun tahtası"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+</div>
+
+<div class="tray" id="tray" aria-label="Blok setleri"></div>
+
+<div class="bar">
+  <button class="btn" id="restart" type="button">Yeni oyun</button>
+  <button class="btn" id="sound" type="button" aria-pressed="false">Ses: kapalı</button>
+  
+</div>
+<p class="hint">Blokları tahtaya sürükle. Satır veya sütun dolunca patlar. Arka arkaya patlat → kombo çarpanı. Tahtayı tamamen temizle: <b>+1000</b>. Oyun otomatik kaydedilir.</p>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet">
+    <h2 id="ovTitle">Oyun bitti</h2>
+    <p id="ovText">Kalan setlerden hiçbiri tahtaya sığmıyor.</p>
+    <div class="big" id="ovScore">0</div>
+    <button class="btn primary" id="ovAgain" type="button" style="width:100%">Yeniden oyna</button>
+  </div>
+</div>
+
+
+<script>
+(function(){
+  "use strict";
+  var N = 8;
+  var SAVE_KEY = "mec.blast.save.v1";
+  var BEST_KEY = "mec.game.mec_blast.best";
+  var COLORS = ["#38BDF8", "#7DD3FC", "#E2E8F0", "#0EA5E9", "#60A5FA"];
+
+  var boardEl = document.getElementById("board");
+  var trayEl = document.getElementById("tray");
+  var fx = document.getElementById("fx");
+  var ctx = fx.getContext("2d");
+  var scoreEl = document.getElementById("score");
+  var bestEl = document.getElementById("best");
+  var comboEl = document.getElementById("combo");
+  var overlay = document.getElementById("overlay");
+
+  var cells = [];
+  var state = { board: new Array(64).fill(0), pieces: [], score: 0, combo: 0, best: 0, over: false };
+  var drag = null;
+  var particles = [];
+  var raf = 0;
+
+  function readJSON(key, fallback) {
+    try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; }
+    catch (e) { return fallback; }
+  }
+  function writeJSON(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+
+  var SHAPES = [
+    [[0,0]],
+    [[0,0],[0,1]],
+    [[0,0],[0,1],[0,2]],
+    [[0,0],[0,1],[0,2],[0,3]],
+    [[0,0],[0,1],[0,2],[0,3],[0,4]],
+    [[0,0],[1,0]],
+    [[0,0],[1,0],[2,0]],
+    [[0,0],[1,0],[2,0],[3,0]],
+    [[0,0],[1,0],[2,0],[3,0],[4,0]],
+    [[0,0],[0,1],[1,0],[1,1]],
+    [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],
+    [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],
+    [[0,0],[1,0],[1,1],[1,2]],
+    [[0,2],[1,0],[1,1],[1,2]],
+    [[0,0],[0,1],[1,1],[1,2]],
+    [[0,1],[0,2],[1,0],[1,1]],
+    [[0,0],[0,1],[0,2],[1,1]],
+    [[0,1],[1,0],[1,1],[1,2]],
+    [[0,0],[1,0],[2,0],[2,1]],
+    [[0,0],[0,1],[1,0],[2,0]]
+  ];
+
+  function randomPiece() {
+    var shape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+    var color = 1 + Math.floor(Math.random() * COLORS.length);
+    var rows = 0, cols = 0;
+    shape.forEach(function (p) { rows = Math.max(rows, p[0] + 1); cols = Math.max(cols, p[1] + 1); });
+    return { shape: shape, color: color, rows: rows, cols: cols };
+  }
+
+  function newPieces() {
+    return [randomPiece(), randomPiece(), randomPiece()];
+  }
+
+  function buildGrid() {
+    boardEl.innerHTML = "";
+    cells = [];
+    for (var i = 0; i < N * N; i++) {
+      var d = document.createElement("div");
+      d.className = "cell";
+      d.dataset.i = String(i);
+      boardEl.appendChild(d);
+      cells.push(d);
+    }
+    sizeCanvas();
+  }
+
+  function sizeCanvas() {
+    var r = boardEl.getBoundingClientRect();
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    fx.width = Math.round(r.width * dpr);
+    fx.height = Math.round(r.height * dpr);
+    fx.style.width = r.width + "px";
+    fx.style.height = r.height + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function cellSize() {
+    var r = boardEl.getBoundingClientRect();
+    return (r.width - 12 - 7 * 4) / N + 4;
+  }
+
+  function paint() {
+    for (var i = 0; i < cells.length; i++) {
+      var v = state.board[i];
+      cells[i].className = "cell" + (v ? " filled" : "");
+      cells[i].style.background = v ? COLORS[v - 1] : "";
+    }
+    scoreEl.textContent = Number(state.score).toLocaleString("tr-TR");
+    bestEl.textContent = Number(state.best).toLocaleString("tr-TR");
+    comboEl.textContent = "x" + Math.max(1, state.combo);
+    renderTray();
+  }
+
+  function renderTray() {
+    trayEl.innerHTML = "";
+    state.pieces.forEach(function (p, idx) {
+      var holder = document.createElement("div");
+      holder.className = "piece" + (p ? "" : " used");
+      holder.dataset.idx = String(idx);
+      if (p) {
+        var mini = document.createElement("div");
+        mini.className = "mini";
+        mini.style.gridTemplateColumns = "repeat(" + p.cols + ",15px)";
+        mini.style.gridTemplateRows = "repeat(" + p.rows + ",15px)";
+        var map = {};
+        p.shape.forEach(function (s) { map[s[0] + ":" + s[1]] = 1; });
+        for (var r = 0; r < p.rows; r++) {
+          for (var c = 0; c < p.cols; c++) {
+            var i = document.createElement("i");
+            if (map[r + ":" + c]) i.style.background = COLORS[p.color - 1];
+            mini.appendChild(i);
+          }
+        }
+        holder.appendChild(mini);
+        holder.addEventListener("pointerdown", startDrag);
+      } else {
+        holder.textContent = "✓";
+        holder.style.color = "rgba(255,255,255,.18)";
+        holder.style.fontSize = "1.4rem";
+      }
+      trayEl.appendChild(holder);
+    });
+  }
+
+  function fits(board, piece, r0, c0) {
+    for (var k = 0; k < piece.shape.length; k++) {
+      var r = r0 + piece.shape[k][0];
+      var c = c0 + piece.shape[k][1];
+      if (r < 0 || c < 0 || r >= N || c >= N) return false;
+      if (board[r * N + c]) return false;
+    }
+    return true;
+  }
+
+  function anyFit() {
+    for (var i = 0; i < state.pieces.length; i++) {
+      var p = state.pieces[i];
+      if (!p) continue;
+      for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+        if (fits(state.board, p, r, c)) return true;
+      }
+    }
+    return false;
+  }
+
+  function startDrag(e) {
+    var holder = e.currentTarget;
+    var idx = Number(holder.dataset.idx);
+    var piece = state.pieces[idx];
+    if (!piece || state.over) return;
+    e.preventDefault();
+
+    var ghost = document.createElement("div");
+    ghost.className = "ghost";
+    ghost.style.gridTemplateColumns = "repeat(" + piece.cols + ",var(--cw))";
+    ghost.style.setProperty("--cw", cellSize() + "px");
+    for (var r = 0; r < piece.rows; r++) {
+      for (var c = 0; c < piece.cols; c++) {
+        var i = document.createElement("i");
+        var on = piece.shape.some(function (s) { return s[0] === r && s[1] === c; });
+        i.style.opacity = on ? "1" : "0";
+        if (on) i.style.background = COLORS[piece.color - 1];
+        ghost.appendChild(i);
+      }
+    }
+    document.body.appendChild(ghost);
+    drag = { idx: idx, piece: piece, ghost: ghost, r: -1, c: -1 };
+
+    move(e);
+    window.addEventListener("pointermove", move, { passive: false });
+    window.addEventListener("pointerup", end, { once: true });
+    window.addEventListener("pointercancel", end, { once: true });
+  }
+
+  function move(e) {
+    if (!drag) return;
+    e.preventDefault();
+    var rect = boardEl.getBoundingClientRect();
+    var cw = rect.width / N;
+    var col = Math.floor((e.clientX - rect.left) / cw) - Math.floor(drag.piece.cols / 2);
+    var row = Math.floor((e.clientY - rect.top) / (rect.height / N)) - Math.floor(drag.piece.rows / 2);
+    drag.c = col; drag.r = row;
+    drag.ghost.style.left = e.clientX + "px";
+    drag.ghost.style.top = (e.clientY - 10) + "px";
+
+    clearPreview();
+    if (row > -1 && col > -1 && fits(state.board, drag.piece, row, col)) {
+      drag.piece.shape.forEach(function (s) {
+        var i = (row + s[0]) * N + (col + s[1]);
+        if (cells[i]) cells[i].classList.add("preview");
+      });
+    }
+  }
+
+  function clearPreview() {
+    cells.forEach(function (c) { c.classList.remove("preview"); });
+  }
+
+  function end(e) {
+    if (!drag) return;
+    window.removeEventListener("pointermove", move);
+    clearPreview();
+    var d = drag;
+    drag = null;
+    if (d.ghost) d.ghost.remove();
+    if (d.r > -1 && d.c > -1 && fits(state.board, d.piece, d.r, d.c)) {
+      place(d.idx, d.piece, d.r, d.c);
+    }
+  }
+
+  function place(idx, piece, r0, c0) {
+    piece.shape.forEach(function (s) {
+      state.board[(r0 + s[0]) * N + (c0 + s[1])] = piece.color;
+    });
+    state.pieces[idx] = null;
+
+    var cleared = clearLines();
+    var gained = piece.shape.length * 2;
+
+    if (cleared.total > 0) {
+      state.combo += 1;
+      var mult = state.combo >= 5 ? 5 : state.combo >= 3 ? 3 : state.combo >= 2 ? 2 : 1;
+      gained += cleared.total * 60 * mult;
+      showCombo("x" + mult + " · +" + cleared.total + " hat");
+    } else {
+      state.combo = 0;
+    }
+
+    var empty = state.board.every(function (v) { return !v; });
+    if (empty) {
+      gained += 1000;
+      showCombo("TAM TEMİZLİK +1000");
+      state.combo = 1;
+    }
+
+    state.score += gained;
+    if (state.score > state.best) state.best = state.score;
+
+    if (state.pieces.every(function (p) { return !p; })) {
+      state.pieces = newPieces();
+    }
+
+    if (!anyFit()) {
+      state.over = true;
+      finish();
+    }
+
+    save();
+    paint();
+    if (window.MECGames) window.MECGames.submit("mec_blast", state.score, { meta: { combo: state.combo } });
+  }
+
+  function clearLines() {
+    var fullRows = [], fullCols = [];
+    for (var r = 0; r < N; r++) {
+      var ok = true;
+      for (var c = 0; c < N; c++) if (!state.board[r * N + c]) { ok = false; break; }
+      if (ok) fullRows.push(r);
+    }
+    for (var c2 = 0; c2 < N; c2++) {
+      var ok2 = true;
+      for (var r2 = 0; r2 < N; r2++) if (!state.board[r2 * N + c2]) { ok2 = false; break; }
+      if (ok2) fullCols.push(c2);
+    }
+    var touched = {};
+    fullRows.forEach(function (r) { for (var c = 0; c < N; c++) touched[r * N + c] = 1; });
+    fullCols.forEach(function (c) { for (var r = 0; r < N; r++) touched[r * N + c] = 1; });
+
+    Object.keys(touched).forEach(function (key) {
+      var i = Number(key);
+      spawnParticles(i);
+      state.board[i] = 0;
+      if (cells[i]) {
+        cells[i].classList.add("pop");
+        setTimeout(function (node) { return function () { node.classList.remove("pop"); }; }(cells[i]), 240);
+      }
+    });
+
+    return { total: fullRows.length + fullCols.length, rows: fullRows, cols: fullCols };
+  }
+
+  function spawnParticles(i) {
+    var r = Math.floor(i / N), c = i % N;
+    var rect = boardEl.getBoundingClientRect();
+    var cw = rect.width / N;
+    var x = c * cw + cw / 2, y = r * cw + cw / 2;
+    for (var k = 0; k < 7; k++) {
+      particles.push({
+        x: x, y: y,
+        vx: (Math.random() - .5) * 3.4,
+        vy: (Math.random() - .7) * 3.4,
+        life: 1,
+        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        size: 2 + Math.random() * 3
+      });
+    }
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+
+  function tick() {
+    ctx.clearRect(0, 0, fx.width, fx.height);
+    particles = particles.filter(function (p) { return p.life > 0; });
+    particles.forEach(function (p) {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.09; p.life -= 0.035;
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x, p.y, p.size, p.size);
+    });
+    ctx.globalAlpha = 1;
+    raf = particles.length ? requestAnimationFrame(tick) : 0;
+    if (!raf) ctx.clearRect(0, 0, fx.width, fx.height);
+  }
+
+  function showCombo(text) {
+    var el = document.createElement("div");
+    el.className = "combo-float";
+    el.textContent = text;
+    var r = boardEl.getBoundingClientRect();
+    el.style.left = (r.left + r.width / 2) + "px";
+    el.style.top = (r.top + 12) + "px";
+    document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 950);
+  }
+
+  function save() {
+    writeJSON(SAVE_KEY, {
+      board: state.board, pieces: state.pieces, score: state.score,
+      combo: state.combo, best: state.best, over: state.over
+    });
+    if (window.MECGames) window.MECGames.setBest("mec_blast", state.best);
+  }
+
+  function load() {
+    var saved = readJSON(SAVE_KEY, null);
+    var best = Number(localStorage.getItem(BEST_KEY) || 0) || 0;
+    if (saved && Array.isArray(saved.board) && saved.board.length === 64 && !saved.over) {
+      state.board = saved.board;
+      state.pieces = Array.isArray(saved.pieces) && saved.pieces.length === 3 ? saved.pieces : newPieces();
+      state.score = Number(saved.score) || 0;
+      state.combo = Number(saved.combo) || 0;
+      state.best = Math.max(best, Number(saved.best) || 0);
+    } else {
+      reset(false);
+    }
+    bestEl.textContent = Number(state.best).toLocaleString("tr-TR");
+  }
+
+  function reset(animate) {
+    state.board = new Array(64).fill(0);
+    state.pieces = newPieces();
+    state.score = 0;
+    state.combo = 0;
+    state.over = false;
+    overlay.hidden = true;
+    save();
+    paint();
+    if (animate) showCombo("Yeni oyun");
+  }
+
+  function finish() {
+    document.getElementById("ovScore").textContent = Number(state.score).toLocaleString("tr-TR") + " puan";
+    document.getElementById("ovText").textContent = "Kalan setlerden hiçbiri tahtaya sığmıyor. Kombo x" + Math.max(1, state.combo) + " ile bitirdin.";
+    overlay.hidden = false;
+    save();
+  }
+
+  document.getElementById("restart").addEventListener("click", function () { reset(true); });
+  document.getElementById("ovAgain").addEventListener("click", function () { reset(true); });
+  document.getElementById("sound").addEventListener("click", function (e) {
+    var on = e.currentTarget.getAttribute("aria-pressed") === "true";
+    e.currentTarget.setAttribute("aria-pressed", String(!on));
+    e.currentTarget.textContent = "Ses: " + (!on ? "açık" : "kapalı");
+  });
+  window.addEventListener("resize", sizeCanvas);
+
+  buildGrid();
+  load();
+  paint();
+  if (state.over) finish();
+})();
+</script>
+
+<script>
+(function () {
+  var GAME = "mec_blast";
+  var SAVE = "mec.blast.save.v1";
+  var last = -1;
+  function post() {
+    try {
+      var raw = localStorage.getItem(SAVE);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      var score = Math.max(0, Math.floor(Number(data && data.score) || 0));
+      if (score === last) return;
+      last = score;
+      var payload = JSON.stringify({ type: "mec-score", id: GAME, score: score });
+      if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
+        window.ReactNativeWebView.postMessage(payload);
+      }
+    } catch (e) {}
+  }
+  setInterval(post, 2500);
+  window.addEventListener("pagehide", post);
+  post();
+})();
+</script>
+</body>
+</html>

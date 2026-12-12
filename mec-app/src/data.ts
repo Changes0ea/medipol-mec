@@ -286,16 +286,42 @@ export const POSTS: MecPost[] = [
 ];
 
 export const GAMES: MecGame[] = [
-  { id: "oyun1", name: "Refleks Terminali", genre: "Refleks", desc: "Bozulan sunucuyu süre dolmadan düzelt.", playable: true, accent: "#2F6BFF", minutes: 1 },
-  { id: "oyun2", name: "Pitch Match", genre: "Hafıza", desc: "Yatırımcı–girişimci eşlerini bul.", playable: true, accent: "#7FB4FF", minutes: 2 },
-  { id: "oyun3", name: "Founder Quiz", genre: "Bilgi", desc: "Girişimcilik ve liderlik soruları.", playable: true, accent: "#46E0A8", minutes: 3 },
-  { id: "oyun4", name: "Bütçe Ustası", genre: "Matematik", desc: "Kısıtlı bütçeyle doğru kararı ver.", playable: true, accent: "#C8A2FF", minutes: 1 },
-  { id: "oyun5", name: "Kampüs Whack", genre: "Refleks", desc: "Doğru hedefe zamanında dokun.", playable: true, accent: "#FFB35C", minutes: 1 },
-  { id: "oyun6", name: "Kargo Kaçış", genre: "Aksiyon", desc: "Düşen paketleri kaçırmadan yakala.", playable: true, accent: "#5AC8FA", minutes: 2 },
-  { id: "oyun7", name: "Simon MEC", genre: "Dizi", desc: "Renk dizisini hatırla ve tekrarla.", playable: true, accent: "#FF6B81", minutes: 2 },
-  { id: "oyun8", name: "Kelime Borsası", genre: "Kelime", desc: "Karışık harflerden terimi çöz.", playable: true, accent: "#B9D4FF", minutes: 2 },
-  { id: "oyun9", name: "Kule Kur", genre: "Zamanlama", desc: "Dengeli bir ekip kulesi inşa et.", playable: true, accent: "#8E7BFF", minutes: 2 },
-  { id: "oyun10", name: "MEC Snake", genre: "Klasik", desc: "Bilgi paketlerini topla, duvara çarpma.", playable: true, accent: "#46E0A8", minutes: 3 },
+  {
+    id: "mec_blast",
+    name: "MEC Blast",
+    genre: "Blok · Kombo",
+    desc: "8×8 tahtada üçlü setleri yerleştir, satır patlat, kombo çarpanını büyüt.",
+    playable: true,
+    accent: "#38BDF8",
+    minutes: 3,
+  },
+  {
+    id: "mec_words",
+    name: "MEC Words",
+    genre: "Kelime",
+    desc: "60 bölüm, harf çemberini çiz; iş dünyası ve genel kültür kelimelerini bul.",
+    playable: true,
+    accent: "#7DD3FC",
+    minutes: 4,
+  },
+  {
+    id: "catoku",
+    name: "Catoku: MEC Edition",
+    genre: "Strateji",
+    desc: "9×9 tahtada satır, sütun ve 3×3 kareleri tamamla. Platin MEC bloğu çevresini temizler.",
+    playable: true,
+    accent: "#60A5FA",
+    minutes: 5,
+  },
+  {
+    id: "startup_2048",
+    name: "Startup 2048",
+    genre: "Birleştirme",
+    desc: "Fikir → Ekip → Prototip → Yatırım → Unicorn → Decacorn. 2048'de bitmez, sonsuz mod.",
+    playable: true,
+    accent: "#0EA5E9",
+    minutes: 4,
+  },
 ];
 
 export const PARTNERS = [

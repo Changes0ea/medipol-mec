@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081226">
+<title>MEC Words — Kelime Bulmacası · Medipol MEC</title>
+<style>
+:root{--navy:#081226;--panel:#0F1E3A;--line:rgba(255,255,255,.08);--silver:#E2E8F0;--muted:#94A3B8;--ice:#38BDF8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:var(--navy);color:var(--silver);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:14px 14px calc(14px + env(safe-area-inset-bottom));user-select:none;overscroll-behavior:none}
+header{width:100%;max-width:480px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.04em;font-size:.78rem}
+.brand img{width:28px;height:28px;border-radius:7px}
+.brand b{color:var(--ice)}
+h1{font-size:.95rem;margin:0;font-weight:600}
+.top{width:100%;max-width:480px;display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 11px;font-size:.72rem;color:var(--silver)}
+.chip b{color:var(--ice)}
+#levelName{font-size:.74rem;color:var(--muted)}
+.grid-wrap{width:100%;max-width:480px;display:flex;justify-content:center;padding:8px 0 4px;min-height:210px}
+.grid{display:grid;gap:3px}
+.gcell{width:34px;height:34px;border-radius:6px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.05);display:grid;place-items:center;font-weight:700;font-size:.85rem;color:#fff;text-transform:uppercase}
+.gcell.active{border-color:rgba(255,255,255,.14)}
+.gcell.solved{background:rgba(56,189,248,.18);border-color:rgba(56,189,248,.45);color:#fff}
+.gcell.revealed{background:rgba(226,232,240,.1);border-color:rgba(226,232,240,.3);color:var(--silver)}
+.gcell.sel{background:rgba(56,189,248,.32);border-color:var(--ice)}
+.words{width:100%;max-width:480px;display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px;justify-content:center}
+.word-chip{font-size:.66rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 9px;letter-spacing:.06em;text-transform:uppercase}
+.word-chip.done{color:var(--ice);border-color:rgba(56,189,248,.4);text-decoration:line-through}
+.wheel-wrap{position:relative;width:min(76vw,320px);aspect-ratio:1;margin:4px 0 6px;touch-action:none}
+#wheel{position:absolute;inset:0}
+.key{position:absolute;width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:var(--panel);color:#fff;font-weight:700;font-size:1.05rem;display:grid;place-items:center;transform:translate(-50%,-50%);touch-action:none;transition:background .1s,border-color .1s}
+.key.sel{background:rgba(56,189,248,.28);border-color:var(--ice)}
+#line{position:absolute;inset:0;pointer-events:none;overflow:visible}
+#line polyline{fill:none;stroke:var(--ice);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.bar{width:min(94vw,480px);display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.16);font-weight:600;font-size:.8rem;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--ice);border-color:var(--ice);color:#04121f}
+.hint{font-size:.7rem;color:var(--muted);text-align:center;max-width:460px;margin-top:8px;line-height:1.5}
+.overlay{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(4,10,22,.82);backdrop-filter:blur(6px)}
+.overlay[hidden]{display:none}
+.sheet{width:min(360px,100%);background:var(--panel);border:1px solid rgba(56,189,248,.28);border-radius:18px;padding:24px;text-align:center}
+.sheet h2{font-size:1.4rem;margin:0 0 6px}
+.sheet p{color:var(--muted);font-size:.86rem;margin:0 0 16px}
+.sheet .big{font-size:1.8rem;color:var(--ice);font-weight:700;margin:6px 0 14px}
+.toast-fixed{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;background:#0F1E3A;border:1px solid rgba(56,189,248,.3);color:#fff;padding:10px 16px;border-radius:10px;font-size:.8rem;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast-fixed.on{opacity:1}
+@media (max-width:380px){.gcell{width:30px;height:30px}.key{width:52px;height:52px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span aria-hidden="true" style="width:28px;height:28px;border-radius:7px;background:#38BDF8;display:inline-block"></span>MEDIPOL <b>MEC</b></div>
+  <h1>MEC Words</h1>
+</header>
+
+<div class="top">
+  <span class="chip">Bölüm <b id="levelNo">1</b>/60</span>
+  <span class="chip">Puan <b id="score">0</b></span>
+  <span class="chip">İpucu <b id="hints">0</b></span>
+</div>
+<div class="top">
+  <span id="levelName">İş dünyası · girişimcilik</span>
+  <span class="chip" id="progress">0/0 kelime</span>
+</div>
+
+<div class="grid-wrap"><div class="grid" id="grid" aria-label="Bulmaca ızgarası"></div></div>
+<div class="words" id="wordList" aria-label="Bulunacak kelimeler"></div>
+
+<div class="wheel-wrap">
+  <div id="wheel" aria-label="Harf çemberi"></div>
+  <svg id="line" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points=""></polyline></svg>
+</div>
+
+<div class="bar">
+  <button class="btn" id="shuffle" type="button">Karıştır</button>
+  <button class="btn" id="hintBtn" type="button">Harf aç (−15)</button>
+  <button class="btn" id="prev" type="button">Önceki</button>
+  <button class="btn primary" id="next" type="button">Sonraki</button>
+</div>
+<p class="hint">Harflerin üzerinde parmağını kaydırarak kelimeyi çiz. Bulmacada olmayan geçerli kelimeler <b>ipucu puanı</b> kazandırır. İlerleme otomatik kaydedilir.</p>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet">
+    <h2 id="ovTitle">Bölüm tamam!</h2>
+    <p id="ovText">Tüm kelimeleri buldun.</p>
+    <div class="big" id="ovScore">0</div>
+    <button class="btn primary" id="ovNext" type="button" style="width:100%">Sonraki bölüm</button>
+  </div>
+</div>
+<div class="toast-fixed" id="toast"></div>
+
+
+<script>window.MEC_WORDS_LEVELS = [{"id":1,"letters":["A","I","N","R","Y"],"words":["YARIN","NAR","RAY"]},{"id":2,"letters":["A","B","I","K","R"],"words":["BAKIR","BAR","KIR"]},{"id":3,"letters":["A","B","I","R","Y"],"words":["BAYIR","BAR","RAY"]},{"id":4,"letters":["A","F","I","L","S"],"words":["FASIL","ASIL","FAL","SAF"]},{"id":5,"letters":["A","F","M","O","R"],"words":["FORMA","MOR","RAF"]},{"id":6,"letters":["A","F","L","R","U"],"words":["FULAR","FAL","RAF"]},{"id":7,"letters":["E","M","N","T","İ"],"words":["NİMET","NEM","NET"]},{"id":8,"letters":["A","G","N","O","R"],"words":["ORGAN","ORAN","GAR","NAR"]},{"id":9,"letters":["A","F","I","S","T"],"words":["SIFAT","SAF","TAS"]},{"id":10,"letters":["A","F","O","R","S"],"words":["SOFRA","RAF","SAF"]},{"id":11,"letters":["S","T","Ö","Ü","Ğ"],"words":["SÖĞÜT","ÖĞÜT","SÜT","ÜST"]},{"id":12,"letters":["E","G","N","Ç","Ü"],"words":["ÜÇGEN","GÜÇ","GÜN"]},{"id":13,"letters":["A","F","L","N","P","S"],"words":["PLAN","FAL","PAS","SAF"]},{"id":14,"letters":["E","K","M","N","Y","Ö"],"words":["ÖNEM","KÖY","NEM","YÖN"]},{"id":15,"letters":["A","F","I","K","L","R"],"words":["AKIL","FAL","KIR","RAF"]},{"id":16,"letters":["A","M","U","Y","Z","Ç"],"words":["UZAY","ÇAM","ÇAY","MAÇ","YAZ"]},{"id":17,"letters":["A","S","U","Y","Z","Ç"],"words":["UZAY","ÇAY","SUÇ","YAZ"]},{"id":18,"letters":["A","E","S","T","Ü","Ş"],"words":["ATEŞ","SÜT","TAS","ÜST"]},{"id":19,"letters":["A","I","M","Z","Ç","Ğ"],"words":["AĞIZ","ÇAĞ","ÇAM","MAÇ"]},{"id":20,"letters":["B","H","O","R","U","Z"],"words":["OBUR","BUZ","RUH","ZOR"]},{"id":21,"letters":["A","C","F","H","N","R"],"words":["HARF","CAN","NAR","RAF"]},{"id":22,"letters":["A","E","G","M","Y","Ç"],"words":["GAYE","ÇAM","ÇAY","MAÇ"]},{"id":23,"letters":["A","L","M","O","Y","Ç"],"words":["OLAY","ÇAM","ÇAY","MAÇ","YOL"]},{"id":24,"letters":["A","G","L","O","R","Y"],"words":["OLAY","GAR","RAY","YOL"]},{"id":25,"letters":["A","E","K","L","S","T"],"words":["KALE","KAT","SEL","TAS"]},{"id":26,"letters":["A","L","M","O","R","Y"],"words":["OLAY","MOR","RAY","YOL"]},{"id":27,"letters":["A","I","L","M","Y","Z"],"words":["YALI","YAZI","YAZ","YIL","ZIL"]},{"id":28,"letters":["A","F","M","R","S","İ"],"words":["MİRA","RAF","SAF"]},{"id":29,"letters":["A","B","O","S","T","Ğ"],"words":["SOBA","BAĞ","TAS"]},{"id":30,"letters":["A","F","K","L","R","İ"],"words":["LİRA","FAL","RAF"]},{"id":31,"letters":["A","F","L","N","P","R"],"words":["PLAN","FAL","NAR","RAF"]},{"id":32,"letters":["A","L","N","P","R","Y"],"words":["PLAN","NAR","PAY","RAY"]},{"id":33,"letters":["A","I","L","N","P","Y"],"words":["PLAN","YALI","PAY","YIL"]},{"id":34,"letters":["A","E","R","V","Y","İ"],"words":["VERİ","RAY","YER"]},{"id":35,"letters":["A","F","L","O","S","İ"],"words":["OFİS","FAL","SAF","SOL"]},{"id":36,"letters":["A","F","N","O","S","İ"],"words":["OFİS","FON","SAF"]},{"id":37,"letters":["A","F","L","N","P","S","Y"],"words":["PLAN","FAL","PAS","PAY","SAF"]},{"id":38,"letters":["A","L","N","P","S","T","Ü"],"words":["PLAN","PAS","SÜT","TAS","ÜST"]},{"id":39,"letters":["A","L","M","N","P","Y","Ç"],"words":["PLAN","ÇAM","ÇAY","MAÇ","PAY"]},{"id":40,"letters":["A","F","K","O","S","T","İ"],"words":["OFİS","KAT","SAF","TAS"]},{"id":41,"letters":["A","L","M","O","S","Y","Ç"],"words":["OLAY","ÇAM","ÇAY","MAÇ","SOL","YOL"]},{"id":42,"letters":["A","F","L","O","S","T","Y"],"words":["OLAY","FAL","SAF","SOL","TAS","YOL"]},{"id":43,"letters":["A","G","L","O","R","S","Y"],"words":["OLAY","GAR","RAY","SOL","YOL"]},{"id":44,"letters":["A","L","M","O","R","S","Y"],"words":["OLAY","MOR","RAY","SOL","YOL"]},{"id":45,"letters":["A","L","O","S","U","Y","Ç"],"words":["OLAY","ÇAY","SOL","SUÇ","YOL"]},{"id":46,"letters":["A","L","O","S","T","Y","Ü"],"words":["OLAY","SOL","SÜT","TAS","TÜY","ÜST"]},{"id":47,"letters":["A","E","K","R","Y","Ç","İ"],"words":["ERİK","ÇAY","RAY","YER"]},{"id":48,"letters":["A","H","L","R","S","U","Z"],"words":["SULH","HAL","RUH","ZAR"]},{"id":49,"letters":["E","K","L","M","N","Y","Ö"],"words":["ÖNEM","KÖY","NEM","YÖN"]},{"id":50,"letters":["A","F","L","N","S","T","İ"],"words":["İLAN","FAL","SAF","TAS"]},{"id":51,"letters":["A","H","R","T","U","Z","İ"],"words":["TARİH","RUH","TUZ","ZAR"]},{"id":52,"letters":["A","D","E","K","L","S","T"],"words":["KALE","KAT","SEL","TAS"]},{"id":53,"letters":["A","M","O","P","R","S","Ç"],"words":["SPOR","ÇAM","MAÇ","MOR","PAS"]},{"id":54,"letters":["A","H","L","M","O","R","Y"],"words":["OLAY","HAL","MOR","RAY","YOL"]},{"id":55,"letters":["A","K","M","N","O","Z","Ç"],"words":["OZAN","ÇAM","KOÇ","MAÇ"]},{"id":56,"letters":["A","E","L","R","Y","Z","Ö"],"words":["ÖZEL","RAY","YAZ","YER","ZAR"]},{"id":57,"letters":["A","R","S","T","Ü","İ","Ş"],"words":["ŞAİR","SÜT","TAS","ÜST"]},{"id":58,"letters":["A","C","E","G","M","Y","Ç"],"words":["GAYE","CAM","ÇAM","ÇAY","MAÇ"]},{"id":59,"letters":["A","F","H","R","S","T","Ü"],"words":["HARF","RAF","SAF","SÜT","TAS","ÜST"]},{"id":60,"letters":["A","B","H","L","R","S","U"],"words":["SULH","BAL","BAR","HAL","RUH"]}];</script>
+<script>
+(function(){
+  "use strict";
+  var SAVE_KEY = "mec.words.save.v1";
+  var BEST_KEY = "mec.game.mec_words.best";
+
+  /* ---------------------------------------------------------------- sözlük */
+  // Gömülü JSON: iş dünyası, girişimcilik ve genel kültür kelimeleri.
+  var WORDS = [
+    "FİKİR","EKİP","PLAN","HEDEF","VERİ","OFİS","MARKA","ÜRÜN","SATIŞ","BÜTÇE",
+    "GÜVEN","KALİTE","HİZMET","ŞİRKET","RAPOR","ANALİZ","PAZAR","LİDER","EKONOMİ","BORSA",
+    "VERGİ","ENERJİ","ÇEVRE","SOSYAL","ETKİ","KULÜP","PANEL","ZİRVE","MENTOR","KARİYER",
+    "BAŞARI","GELİŞİM","EĞİTİM","KÜLTÜR","VİZYON","MİSYON","PROJE","TASARIM","YAZILIM","ÜRETİM",
+    "TALEP","FİYAT","ZARAR","BÜYÜME","YATIRIM","SERMAYE","MELEK","GİRİŞİM","DİJİTAL","MOBİL",
+    "SUNUCU","BULUT","KAMERA","VİDEO","MÜZİK","SANAT","TARİH","BİLİM","FELSEFE","HUKUK",
+    "ADALET","SAĞLIK","SPOR","TAKIM","MADALYA","RÜYA","UMUT","EMEK","DOSTLUK","SEVGİ",
+    "SAYGI","SABIR","CESARET","İLHAM","HAYAL","ÇABA","AZİM","KARAR","SEÇİM","FIRSAT",
+    "RİSK","KRİZ","ÇÖZÜM","SORUN","İSTEK","PİYASA","REKABET","ORTAK","GÖREV","YETKİ",
+    "KURAL","DÜZEN","SÜREÇ","ÖLÇÜ","ZAMAN","TAKVİM","AJANDA","DEFTER","KALEM","KİTAP",
+    "SAYFA","YAZAR","ŞAİR","ŞİİR","ROMAN","ÖYKÜ","MASAL","EFSANE","GELECEK","GEÇMİŞ",
+    "BUGÜN","YARIN","SABAH","AKŞAM","GECE","HAFTA","MEVSİM","BAHAR","GÜNEŞ","DÜNYA",
+    "UZAY","GEZEGEN","YILDIZ","GÖKYÜZÜ","YAĞMUR","RÜZGÂR","DENİZ","OKYANUS","NEHİR","ORMAN",
+    "ÇİÇEK","AĞAÇ","BALIK","ASLAN","KARTAL","KÖPEK","KOYUN","TAVUK","ARABA","UÇAK",
+    "GEMİ","TREN","OTOBÜS","METRO","BİLET","SEYAHAT","TATİL","OTEL","KAMP","ÇADIR",
+    "DOĞA","HAVA","TOPRAK","ATEŞ","KÖPRÜ","ŞEHİR","KÖY","SOKAK","OKUL","SINIF",
+    "DERS","SINAV","BAŞVURU","KAYIT","ÜYELİK","GÖNÜLLÜ","ETKİNLİK","KONFERANS","KONUK","SAHNE",
+    "SUNUM","TOPLANTI","MASA","SANDALYE","EKRAN","KLAVYE","TELEFON","MESAJ","EPOSTA","İNTERNET",
+    "YAZICI","DOSYA","KLASÖR","ARŞİV","SİSTEM","YAZILIM","DONANIM","GÜVENLİK","ŞİFRE","HESAP",
+    "BANKA","KREDİ","ÖDEME","FATURA","MAKBUZ","KASA","HESAP","BİLANÇO","GELİR","GİDER"
+  ];
+
+  function uniq(input) {
+    var chars = Array.isArray(input) ? input.join("").split("") : String(input).split("");
+    var seen = {}, out = [];
+    chars.forEach(function (ch) { if (ch && !seen[ch]) { seen[ch] = 1; out.push(ch); } });
+    return out;
+  }
+  function canForm(word, letters) {
+    var pool = letters.slice();
+    for (var i = 0; i < word.length; i++) {
+      var idx = pool.indexOf(word[i]);
+      if (idx === -1) return false;
+      pool.splice(idx, 1);
+    }
+    return true;
+  }
+
+  var DICT = {};
+  WORDS.forEach(function (w) { DICT[w] = true; });
+
+  // 60 bölüm: words-levels.js içindeki gömülü JSON kullanılır (harf sayısı 4→7
+  // ve kelime sayısı artan zorlukta). Dosya yoksa sözlükten üretilir.
+  function buildLevels() {
+    if (Array.isArray(window.MEC_WORDS_LEVELS) && window.MEC_WORDS_LEVELS.length) {
+      return window.MEC_WORDS_LEVELS.map(function (lv) {
+        window.MEC_WORDS_LEVELS.forEach(function (l) {
+          (l.words || []).forEach(function (w) { DICT[w] = true; });
+        });
+        return {
+          letters: (lv.letters || []).slice(0, 7),
+          words: (lv.words || []).slice().sort(function (a, b) {
+            return b.length - a.length || a.localeCompare(b, "tr");
+          }).slice(0, 6)
+        };
+      });
+    }
+
+    var bank = Object.keys(DICT).filter(function (w) { return w.length >= 4 && w.length <= 7 && uniq(w).length <= 7; });
+    var levels = [];
+    for (var i = 0; i < 60; i++) {
+      var targetLen = i < 12 ? 4 : i < 28 ? 5 : i < 44 ? 6 : 7;
+      var pool = bank.filter(function (w) { return w.length === targetLen; });
+      if (!pool.length) pool = bank;
+      var seed = pool[(i * 7 + 3) % pool.length];
+      var letters = uniq(seed);
+      var words = bank.filter(function (w) { return canForm(w, letters); });
+      var guard = 0;
+      while (words.length < 3 && letters.length < 7 && guard < 24) {
+        var extraWord = bank[(i * 11 + guard * 13 + 5) % bank.length];
+        letters = uniq(letters.concat(uniq(extraWord))).slice(0, 7);
+        words = bank.filter(function (w) { return canForm(w, letters); });
+        guard++;
+      }
+      words.sort(function (a, b) { return b.length - a.length || a.localeCompare(b, "tr"); });
+      if (words.indexOf(seed) === -1) words.unshift(seed);
+      levels.push({ letters: letters.slice(0, 7), words: words.slice(0, 6) });
+    }
+    return levels;
+  }
+
+  var LEVELS = buildLevels();
+
+  /* ------------------------------------------------------- bulmaca yerleşimi */
+  function layoutOnce(words) {
+    var cells = {};
+    var placed = [];
+    var minR = 0, maxR = 0, minC = 0, maxC = 0;
+
+    function has(r, c) { return Object.prototype.hasOwnProperty.call(cells, r + "," + c); }
+
+    function fits(word, r, c, dir) {
+      for (var i = 0; i < word.length; i++) {
+        var rr = dir === "h" ? r : r + i;
+        var cc = dir === "h" ? c + i : c;
+        var key = rr + "," + cc;
+        if (cells[key] && cells[key] !== word[i]) return false;
+        if (!cells[key]) {
+          if (dir === "h") {
+            if (has(rr, cc - 1) || has(rr, cc + 1)) return false;
+          } else {
+            if (has(rr - 1, cc) || has(rr + 1, cc)) return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    function put(word, r, c, dir) {
+      for (var i = 0; i < word.length; i++) {
+        var rr = dir === "h" ? r : r + i;
+        var cc = dir === "h" ? c + i : c;
+        cells[rr + "," + cc] = word[i];
+      }
+      placed.push({ word: word, r: r, c: c, dir: dir });
+      minR = Math.min(minR, r); maxR = Math.max(maxR, dir === "h" ? r : r + word.length - 1);
+      minC = Math.min(minC, c); maxC = Math.max(maxC, dir === "h" ? c + word.length - 1 : c);
+    }
+
+    var first = words[0];
+    put(first, 0, 0, "h");
+
+    for (var w = 1; w < words.length; w++) {
+      var word = words[w];
+      var done = false;
+      for (var p = 0; p < placed.length && !done; p++) {
+        var anchor = placed[p];
+        for (var ai = 0; ai < anchor.word.length && !done; ai++) {
+          var ch = anchor.word[ai];
+          for (var wi = 0; wi < word.length && !done; wi++) {
+            if (word[wi] !== ch) continue;
+            var dir = anchor.dir === "h" ? "v" : "h";
+            var r = dir === "h" ? anchor.r + ai : anchor.r + ai - wi;
+            var c = dir === "h" ? anchor.c + ai - wi : anchor.c + ai;
+            if (fits(word, r, c, dir)) {
+              put(word, r, c, dir);
+              done = true;
+            }
+          }
+        }
+      }
+    }
+
+    return { cells: cells, placed: placed, minR: minR, maxR: maxR, minC: minC, maxC: maxC };
+  }
+
+  // Tüm kelimeleri yerleştirebilen sıralamayı arar; olmazsa en çok kelime
+  // yerleşen düzeni seçer.
+  function layout(words) {
+    function permutations(list) {
+      if (list.length <= 1) return [list];
+      var out = [];
+      list.forEach(function (item, i) {
+        var rest = list.slice(0, i).concat(list.slice(i + 1));
+        permutations(rest).forEach(function (p) { out.push([item].concat(p)); });
+      });
+      return out;
+    }
+    var orders = words.length <= 5 ? permutations(words) : [words, words.slice().reverse()];
+    var best = null;
+    orders.forEach(function (order) {
+      var candidate = layoutOnce(order);
+      if (!best || candidate.placed.length > best.placed.length) best = candidate;
+    });
+    return best;
+  }
+
+  /* ------------------------------------------------------------------ durum */
+  var state = {
+    level: 0,
+    score: 0,
+    hints: 0,
+    found: [],
+    revealed: [],
+    best: 0
+  };
+  var levelData = null;
+  var layoutData = null;
+
+  var gridEl = document.getElementById("grid");
+  var wordListEl = document.getElementById("wordList");
+  var wheelEl = document.getElementById("wheel");
+  var lineEl = document.querySelector("#line polyline");
+  var toastEl = document.getElementById("toast");
+  var overlay = document.getElementById("overlay");
+
+  function readJSON(key, fallback) {
+    try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; }
+    catch (e) { return fallback; }
+  }
+  function writeJSON(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} }
+
+  function save() {
+    writeJSON(SAVE_KEY, {
+      level: state.level, score: state.score, hints: state.hints,
+      found: state.found, revealed: state.revealed, best: state.best
+    });
+    if (window.MECGames) window.MECGames.setBest("mec_words", state.best);
+  }
+
+  function loadLevel(index) {
+    state.level = Math.max(0, Math.min(LEVELS.length - 1, index || 0));
+    levelData = LEVELS[state.level];
+    // Aday kelimelerden, hepsi bulmacaya yerleşen 3'lü alt kümeyi seç.
+    var pool = (levelData.words || []).slice().sort(function (a, b) {
+      return b.length - a.length || a.localeCompare(b, "tr");
+    }).slice(0, 6);
+    var best = null;
+    var combos = combinations(pool, Math.min(3, pool.length));
+    combos.forEach(function (combo) {
+      var lay = layout(combo);
+      var okCount = lay.placed.length;
+      if (!best || okCount > best.placed.length ||
+          (okCount === best.placed.length && combo.join("").length > best.combo.join("").length)) {
+        best = { combo: combo, placed: lay.placed, lay: lay };
+      }
+    });
+    layoutData = best.lay;
+    levelData.words = best.placed.map(function (p) { return p.word; });
+    state.found = [];
+    state.revealed = [];
+    overlay.hidden = true;
+    paintAll();
+    save();
+  }
+
+  function combinations(list, k) {
+    var out = [];
+    (function walk(start, acc) {
+      if (acc.length === k) { out.push(acc.slice()); return; }
+      for (var i = start; i < list.length; i++) {
+        acc.push(list[i]);
+        walk(i + 1, acc);
+        acc.pop();
+      }
+    })(0, []);
+    return out;
+  }
+
+  function paintAll() {
+    document.getElementById("levelNo").textContent = String(state.level + 1);
+    document.getElementById("score").textContent = Number(state.score).toLocaleString("tr-TR");
+    document.getElementById("hints").textContent = String(state.hints);
+    document.getElementById("progress").textContent = state.found.length + "/" + levelData.words.length + " kelime";
+    paintGrid();
+    paintWords();
+    paintWheel();
+  }
+
+  function revealSet() {
+    var set = {};
+    state.revealed.forEach(function (k) { set[k] = 1; });
+    state.found.forEach(function (wi) {
+      var p = layoutData.placed[wi];
+      if (!p) return;
+      for (var i = 0; i < p.word.length; i++) {
+        var r = p.dir === "h" ? p.r : p.r + i;
+        var c = p.dir === "h" ? p.c + i : p.c;
+        set[r + "," + c] = 1;
+      }
+    });
+    return set;
+  }
+
+  function paintGrid() {
+    var rows = layoutData.maxR - layoutData.minR + 1;
+    var cols = layoutData.maxC - layoutData.minC + 1;
+    var reveal = revealSet();
+    gridEl.style.gridTemplateColumns = "repeat(" + cols + ",34px)";
+    gridEl.style.gridTemplateRows = "repeat(" + rows + ",34px)";
+    gridEl.innerHTML = "";
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var rr = r + layoutData.minR, cc = c + layoutData.minC;
+        var key = rr + "," + cc;
+        var ch = layoutData.cells[key];
+        var d = document.createElement("div");
+        d.className = "gcell" + (ch ? " active" : "");
+        if (ch && reveal[key]) {
+          d.textContent = ch;
+          d.classList.add(state.revealed.indexOf(key) !== -1 ? "revealed" : "solved");
+        }
+        gridEl.appendChild(d);
+      }
+    }
+  }
+
+  function paintWords() {
+    wordListEl.innerHTML = levelData.words.map(function (w, i) {
+      return '<span class="word-chip' + (state.found.indexOf(i) !== -1 ? " done" : "") + '">' +
+        (state.found.indexOf(i) !== -1 ? w : new Array(w.length + 1).join("•")) + "</span>";
+    }).join("");
+  }
+
+  function paintWheel() {
+    var letters = levelData.letters;
+    wheelEl.innerHTML = "";
+    var radius = 42;
+    var count = letters.length;
+    letters.forEach(function (ch, i) {
+      var angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+      var x = 50 + Math.cos(angle) * radius;
+      var y = 50 + Math.sin(angle) * radius;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "key";
+      b.textContent = ch;
+      b.dataset.ch = ch;
+      b.dataset.i = String(i);
+      b.style.left = x + "%";
+      b.style.top = y + "%";
+      b.setAttribute("aria-label", ch + " harfi");
+      b.addEventListener("pointerdown", startSelect);
+      wheelEl.appendChild(b);
+    });
+  }
+
+  /* --------------------------------------------------------------- seçim */
+  var selection = [];
+  var dragging = false;
+
+  function startSelect(e) {
+    e.preventDefault();
+    dragging = true;
+    selection = [];
+    addLetter(e.currentTarget);
+    window.addEventListener("pointermove", onMove, { passive: false });
+    window.addEventListener("pointerup", endSelect, { once: true });
+    window.addEventListener("pointercancel", endSelect, { once: true });
+  }
+
+  function addLetter(el) {
+    if (!el || selection.indexOf(el) !== -1) return;
+    selection.push(el);
+    el.classList.add("sel");
+    drawLine();
+  }
+
+  function onMove(e) {
+    if (!dragging) return;
+    e.preventDefault();
+    var el = document.elementFromPoint(e.clientX, e.clientY);
+    if (el && el.classList.contains("key")) addLetter(el);
+  }
+
+  function drawLine() {
+    var wrap = wheelEl.getBoundingClientRect();
+    var pts = selection.map(function (el) {
+      var r = el.getBoundingClientRect();
+      return ((r.left + r.width / 2 - wrap.left) / wrap.width * 100).toFixed(2) + "," +
+             ((r.top + r.height / 2 - wrap.top) / wrap.height * 100).toFixed(2);
+    });
+    lineEl.setAttribute("points", pts.join(" "));
+  }
+
+  function endSelect() {
+    dragging = false;
+    window.removeEventListener("pointermove", onMove);
+    var word = selection.map(function (el) { return el.dataset.ch; }).join("");
+    selection.forEach(function (el) { el.classList.remove("sel"); });
+    selection = [];
+    lineEl.setAttribute("points", "");
+    if (word.length < 3) return;
+    checkWord(word);
+  }
+
+  function checkWord(word) {
+    var idx = levelData.words.indexOf(word);
+    if (idx !== -1) {
+      if (state.found.indexOf(idx) !== -1) {
+        toast("Bu kelimeyi zaten buldun.");
+        return;
+      }
+      state.found.push(idx);
+      state.score += word.length * 25;
+      if (state.score > state.best) state.best = state.score;
+      toast("+" + word.length * 25 + " · " + word);
+      paintAll();
+      save();
+      if (state.found.length === levelData.words.length) completeLevel();
+      return;
+    }
+    if (DICT[word]) {
+      state.hints += 5;
+      state.score += 10;
+      if (state.score > state.best) state.best = state.score;
+      toast("Ekstra kelime: " + word + " · +5 ipucu");
+      paintAll();
+      save();
+      return;
+    }
+    toast("Bu kelime sözlükte yok.");
+  }
+
+  function completeLevel() {
+    document.getElementById("ovTitle").textContent = "Bölüm " + (state.level + 1) + " tamam!";
+    document.getElementById("ovText").textContent = "Tüm kelimeleri buldun. İpucu puanın: " + state.hints;
+    document.getElementById("ovScore").textContent = Number(state.score).toLocaleString("tr-TR") + " puan";
+    overlay.hidden = false;
+    save();
+    if (window.MECGames) window.MECGames.submit("mec_words", state.score, { level: state.level + 1 });
+  }
+
+  /* ------------------------------------------------------------------ eylem */
+  function toast(text) {
+    toastEl.textContent = text;
+    toastEl.classList.add("on");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { toastEl.classList.remove("on"); }, 2200);
+  }
+
+  function hint() {
+    if (state.hints < 15) {
+      toast("İpucu için 15 puan gerekli. Ekstra kelime bul.");
+      return;
+    }
+    var reveal = revealSet();
+    for (var wi = 0; wi < levelData.words.length; wi++) {
+      if (state.found.indexOf(wi) !== -1) continue;
+      var p = layoutData.placed[wi];
+      if (!p) continue;
+      for (var i = 0; i < p.word.length; i++) {
+        var r = p.dir === "h" ? p.r : p.r + i;
+        var c = p.dir === "h" ? p.c + i : p.c;
+        var key = r + "," + c;
+        if (!reveal[key]) {
+          state.revealed.push(key);
+          state.hints -= 15;
+          toast("Harf açıldı: " + p.word[i]);
+          paintAll();
+          save();
+          return;
+        }
+      }
+    }
+    toast("Bu bölümde açılacak harf kalmadı.");
+  }
+
+  function nextLevel(dir) {
+    var next = state.level + dir;
+    if (next < 0 || next >= LEVELS.length) {
+      toast(dir > 0 ? "Son bölümdesin." : "İlk bölümdesin.");
+      return;
+    }
+    loadLevel(next);
+  }
+
+  document.getElementById("shuffle").addEventListener("click", function () {
+    var letters = levelData.letters.slice();
+    for (var i = letters.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = letters[i]; letters[i] = letters[j]; letters[j] = t;
+    }
+    levelData.letters = letters;
+    paintWheel();
+  });
+  document.getElementById("hintBtn").addEventListener("click", hint);
+  document.getElementById("prev").addEventListener("click", function () { nextLevel(-1); });
+  document.getElementById("next").addEventListener("click", function () { nextLevel(1); });
+  document.getElementById("ovNext").addEventListener("click", function () { nextLevel(1); });
+
+  window.addEventListener("resize", function () { if (layoutData) paintGrid(); });
+
+  /* ------------------------------------------------------------------- boot */
+  var saved = readJSON(SAVE_KEY, null);
+  if (saved) {
+    state.score = Number(saved.score) || 0;
+    state.hints = Number(saved.hints) || 0;
+    state.best = Math.max(Number(saved.best) || 0, Number(localStorage.getItem(BEST_KEY) || 0) || 0);
+    loadLevel(Number(saved.level) || 0);
+    state.found = Array.isArray(saved.found) ? saved.found.filter(function (i) { return i < levelData.words.length; }) : [];
+    state.revealed = Array.isArray(saved.revealed) ? saved.revealed : [];
+    paintAll();
+  } else {
+    loadLevel(0);
+  }
+})();
+</script>
+
+<script>
+(function () {
+  var GAME = "mec_words";
+  var SAVE = "mec.words.save.v1";
+  var last = -1;
+  function post() {
+    try {
+      var raw = localStorage.getItem(SAVE);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      var score = Math.max(0, Math.floor(Number(data && data.score) || 0));
+      if (score === last) return;
+      last = score;
+      var payload = JSON.stringify({ type: "mec-score", id: GAME, score: score });
+      if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
+        window.ReactNativeWebView.postMessage(payload);
+      }
+    } catch (e) {}
+  }
+  setInterval(post, 2500);
+  window.addEventListener("pagehide", post);
+  post();
+})();
+</script>
+</body>
+</html>

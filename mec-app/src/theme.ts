@@ -1,41 +1,43 @@
 /**
- * Medipol MEC — Tasarım tokenları
- * Web prototipindeki (css/style.css) palet ve tipografi ölçeğinin
- * React Native karşılığı. Tek kaynak: buradaki değerler.
+ * Medipol MEC — Tasarım tokenları (editorial revizyon, 2026-12)
+ *
+ * Web'deki css/editorial.css ile aynı palet: gece lacivert #081226,
+ * panel #0F1E3A, platin #E2E8F0, buz mavisi #38BDF8. Neon gölge ve
+ * abartılı parlama yok; ince çerçeve, sakin yüzey.
  */
 import { Platform } from "react-native";
 
 export const colors = {
-  bg: "#04070F",
-  bgSoft: "#060B17",
-  panel: "#081120",
-  panel2: "#0B1729",
-  panel3: "#0E1E36",
-  line: "rgba(137,169,224,0.14)",
-  lineStrong: "rgba(137,169,224,0.28)",
-  text: "#EDF3FF",
-  textSoft: "#C7D5EA",
-  muted: "#93A4C2",
-  muted2: "#6F81A0",
-  blue: "#2F6BFF",
-  blueBright: "#4F86FF",
-  blueSoft: "#7FB4FF",
-  ice: "#CFE1FF",
-  royal: "#123C8C",
-  royalDeep: "#0B2457",
+  bg: "#081226",
+  bgSoft: "#0B1730",
+  panel: "#0F1E3A",
+  panel2: "#122344",
+  panel3: "#16294D",
+  line: "rgba(255,255,255,0.08)",
+  lineStrong: "rgba(255,255,255,0.16)",
+  text: "#FFFFFF",
+  textSoft: "#E2E8F0",
+  muted: "#94A3B8",
+  muted2: "#6B7C93",
+  blue: "#38BDF8",
+  blueBright: "#5AC9FB",
+  blueSoft: "#7DD3FC",
+  ice: "#BAE6FD",
+  royal: "#0EA5E9",
+  royalDeep: "#075985",
   green: "#46E0A8",
   danger: "#FF6B81",
   white: "#FFFFFF",
 } as const;
 
 export const gradients = {
-  hero: ["#0B1E3C", "#060C18", "#04070F"] as const,
-  card: ["rgba(255,255,255,0.055)", "rgba(255,255,255,0.012)"] as const,
-  blue: ["#3B7BFF", "#1E4FD8"] as const,
-  private: ["#0A1830", "#04070F"] as const,
+  hero: ["#0F1E3A", "#0A1730", "#081226"] as const,
+  card: ["rgba(255,255,255,0.04)", "rgba(255,255,255,0.01)"] as const,
+  blue: ["#38BDF8", "#0EA5E9"] as const,
+  private: ["#0F1E3A", "#081226"] as const,
 } as const;
 
-export const radius = { sm: 12, md: 18, lg: 26, xl: 34, pill: 999 } as const;
+export const radius = { sm: 10, md: 14, lg: 18, xl: 22, pill: 999 } as const;
 
 export const space = { xs: 6, sm: 10, md: 16, lg: 22, xl: 32, xxl: 44 } as const;
 
@@ -72,10 +74,10 @@ export const type = {
 export const shadow = Platform.select({
   ios: {
     shadowColor: "#000",
-    shadowOpacity: 0.45,
-    shadowRadius: 22,
-    shadowOffset: { width: 0, height: 14 },
+    shadowOpacity: 0.35,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 12 },
   },
-  android: { elevation: 8 },
+  android: { elevation: 6 },
   default: {},
 });

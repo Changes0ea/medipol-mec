@@ -5,27 +5,16 @@ import { colors, fonts, gradients, radius, shadow, space, type } from "../theme"
 import { Button, Card, Icon, Pill, Progress, SectionHead } from "../components/ui";
 import { IconButton, Screen } from "../components/Screen";
 import { GAMES, PARTNERS, POSTS } from "../data";
+import Dashboard from "../components/Dashboard";
 import { useApp } from "../context/AppContext";
-import { countdown, dateLong, dateShort, eventState, monthShort, nextEvent, timeShort } from "../lib/format";
-import { useCountdown } from "../context/AppContext";
+import { countdown, dateLong, eventState, monthShort, timeShort } from "../lib/format";
 import type { TabScreenProps } from "../navigation/types";
 
 const absFill = { position: "absolute", left: 0, right: 0, top: 0, bottom: 0 } as const;
 
-function Stat({ value, label }: { value: string; label: string }) {
-  return (
-    <View style={styles.stat}>
-      <Text style={styles.statValue}>{value}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
-    </View>
-  );
-}
-
 export default function FeedScreen({ navigation }: TabScreenProps<"Feed">) {
   const featured = useMemo(() => POSTS[2] ?? POSTS[0], []);
   const { events, online } = useApp();
-  const next = useMemo(() => nextEvent(events), [events]);
-  const cd = useCountdown(next?.date ?? new Date().toISOString());
   const pastCLevel = events[0];
 
   return (
@@ -39,73 +28,8 @@ export default function FeedScreen({ navigation }: TabScreenProps<"Feed">) {
         </>
       }
     >
-      {/* HERO */}
-      <View style={styles.hero}>
-        <View style={styles.badgeRow}>
-          <Pill label="Yeni" tone="blue" />
-          <Text style={styles.badgeText}>C-LEVEL'26 tamamlandı · 50+ marka</Text>
-        </View>
-        <Text style={styles.heroTitle}>
-          Fikirden sahaya.{"\n"}Cesaretten <Text style={{ color: colors.blueSoft }}>kariyere.</Text>
-        </Text>
-        <Text style={[type.body, { marginTop: 14 }]}>
-          İstanbul Medipol Üniversitesi'nin iş ve girişimcilik topluluğu MEC; C-level yöneticileri,
-          kurucuları ve meraklı öğrencileri aynı masada buluşturur.
-        </Text>
-        <View style={styles.heroActions}>
-          <Button label="Etkinlikleri keşfet" icon="arrow" onPress={() => navigation.navigate("Events")} />
-          <Button
-            label="Topluluğu tanı"
-            variant="ghost"
-            icon="spark"
-            onPress={() => navigation.navigate("Private")}
-          />
-        </View>
-        <View style={styles.statsRow}>
-          <Stat value="2015" label="Kuruluş" />
-          <Stat value="6" label="Dönem" />
-          <Stat value="50+" label="Marka" />
-          <Stat value="10" label="Oyun" />
-        </View>
-      </View>
-
-      {/* NEXT EVENT */}
-      {next ? (
-        <LinearGradient
-          colors={["rgba(47,107,255,0.22)", "rgba(8,17,32,0.92)"]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.nextCard}
-        >
-          <View style={styles.nextTop}>
-            <Pill label="Sıradaki etkinlik" tone="blue" icon="clock" />
-            <Text style={styles.nextDate}>{dateShort(new Date(next.date))}</Text>
-          </View>
-          <Text style={[type.h3, { marginTop: 10 }]}>{next.title}</Text>
-          <Text style={[type.small, { marginTop: 4 }]}>
-            {timeShort(new Date(next.date))} · {next.location}
-          </Text>
-          <View style={styles.cdRow}>
-            {[
-              { v: cd.days, l: "GÜN" },
-              { v: cd.hours, l: "SAAT" },
-              { v: cd.mins, l: "DK" },
-              { v: cd.secs, l: "SN" },
-            ].map((u) => (
-              <View key={u.l} style={styles.cdUnit}>
-                <Text style={styles.cdValue}>{String(u.v).padStart(2, "0")}</Text>
-                <Text style={styles.cdLabel}>{u.l}</Text>
-              </View>
-            ))}
-          </View>
-          <Button
-            label={next.saveTheDate ? "Haberdar ol" : "Hemen başvur"}
-            icon="arrow"
-            onPress={() => navigation.navigate("EventDetail", { slug: next.slug })}
-            style={{ marginTop: 12 }}
-          />
-        </LinearGradient>
-      ) : null}
+      {/* CANLI ANA EKRAN */}
+      <Dashboard navigation={navigation} />
 
       {/* STORIES */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.stories}>

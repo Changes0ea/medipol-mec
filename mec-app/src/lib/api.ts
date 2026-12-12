@@ -530,4 +530,51 @@ export const api = {
       })),
     };
   },
+
+  /* ---------------------------------------------------------------- oyunlar */
+
+  /** Haftalık + tüm zamanlar sıralaması (kimlik gerekmez). */
+  leaderboard: async (game?: string, limit = 10): Promise<any> => {
+    const qs = `?limit=${limit}${game ? `&game=${encodeURIComponent(game)}` : ""}`;
+    const p: any = await request(`/api/games/leaderboard${qs}`, { auth: false });
+    return p?.data ?? p;
+  },
+
+  /** Cihazdaki skoru merkezi haftalık tabloya yazar (cihaz kimliğiyle). */
+  syncScore: async (input: {
+    game: string;
+    score: number;
+    deviceId: string;
+    level?: number | null;
+    playerName?: string | null;
+  }): Promise<any> => {
+    const p: any = await request("/api/games/sync-score", {
+      method: "POST",
+      auth: false,
+      body: {
+        game: input.game,
+        score: Math.max(0, Math.floor(input.score)),
+        device_id: input.deviceId,
+        level: input.level ?? null,
+        player_name: input.playerName ?? null,
+        client_ts: new Date().toISOString(),
+      },
+    });
+    return p?.data ?? p;
+  },
+
+  /* ------------------------------------------------------------ uygulama ana */
+
+  /** Canlı ana ekran: karşılama, geri sayım, bilet, reels, oyun, doğum günü. */
+  appHome: async (deviceId?: string): Promise<any> => {
+    const qs = deviceId ? `?device_id=${encodeURIComponent(deviceId)}` : "";
+    const p: any = await request(`/api/app/home${qs}`, { auth: false });
+    return p?.data ?? p;
+  },
+
+  /** Bugün doğum günü olan ekip üyeleri (doğum yılı dönmez). */
+  birthdays: async (): Promise<any> => {
+    const p: any = await request("/api/team/birthdays", { auth: false });
+    return p?.data ?? p;
+  },
 };

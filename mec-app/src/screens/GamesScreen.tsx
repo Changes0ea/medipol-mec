@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { WebView } from "react-native-webview";
 import { colors, fonts, radius, space, type } from "../theme";
@@ -6,32 +6,79 @@ import { Card, Icon, Pill, SectionHead } from "../components/ui";
 import { Screen } from "../components/Screen";
 import { GAMES } from "../data";
 import { useApp } from "../context/AppContext";
+import { api } from "../lib/api";
+import { getDeviceId } from "../lib/device";
 import type { TabScreenProps } from "../navigation/types";
 
 /**
- * Oyun Merkezi — yalnızca mobilde.
- * Oyunlar assets/games/oyunN.html olarak paketlenir ve yerel WebView'de
- * internet olmadan çalışır. Skorlar cihazda saklanır (AppContext).
+ * Oyun Merkezi — dört oyun uygulama paketine gömülüdür ve yerel WebView'de
+ * internet olmadan çalışır. İlerleme her oyunun kendi localStorage'ında
+ * tutulur; skorlar React Native köprüsüyle cihaza, bağlantı varsa
+ * /api/games/sync-score üzerinden haftalık sıralamaya yazılır.
  */
 const SOURCES: Record<string, any> = {
-  oyun1: require("../../assets/games/oyun1.html"),
-  oyun2: require("../../assets/games/oyun2.html"),
-  oyun3: require("../../assets/games/oyun3.html"),
-  oyun4: require("../../assets/games/oyun4.html"),
-  oyun5: require("../../assets/games/oyun5.html"),
-  oyun6: require("../../assets/games/oyun6.html"),
-  oyun7: require("../../assets/games/oyun7.html"),
-  oyun8: require("../../assets/games/oyun8.html"),
-  oyun9: require("../../assets/games/oyun9.html"),
-  oyun10: require("../../assets/games/oyun10.html"),
+  mec_blast: require("../../assets/games/mec-blast.html"),
+  mec_words: require("../../assets/games/mec-words.html"),
+  catoku: require("../../assets/games/catoku.html"),
+  startup_2048: require("../../assets/games/startup-2048.html"),
 };
 
-export default function GamesScreen({ navigation }: TabScreenProps<"Games">) {
-  const { bestScore, scores, recordScore } = useApp();
-  const [active, setActive] = useState<string | null>(null);
-  const played = new Set(scores.map((s) => s.gameId)).size;
+type BoardRow = { rank: number; name: string; score: number; badge?: string | null };
 
+export default function GamesScreen({ navigation }: TabScreenProps<"Games">) {
+  const { bestScore, scores, recordScore, online, user } = useApp();
+  const [active, setActive] = useState<string | null>(null);
+  const [board, setBoard] = useState<BoardRow[]>([]);
+  const [week, setWeek] = useState<string>("");
+
+  const played = new Set(scores.map((s) => s.gameId)).size;
   const current = useMemo(() => GAMES.find((g) => g.id === active) || null, [active]);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const res: any = await api.leaderboard();
+        const data = res?.data ?? res;
+        const overall = data?.weekly?.overall ?? [];
+        if (!alive) return;
+        setBoard(overall.slice(0, 5));
+        setWeek(String(data?.week ?? ""));
+      } catch {
+        if (alive) setBoard([]);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const onMessage = useCallback(
+    (raw: string) => {
+      try {
+        const d = JSON.parse(raw);
+        if (d?.type === "mec-score" && typeof d.score === "number" && d.id) {
+          const score = Math.max(0, Math.round(d.score));
+          recordScore(String(d.id), score);
+          if (online) {
+            getDeviceId()
+              .then((deviceId) =>
+                api.syncScore({
+                  game: String(d.id),
+                  score,
+                  deviceId,
+                  playerName: user?.name ?? null,
+                })
+              )
+              .catch(() => undefined);
+          }
+        }
+      } catch {
+        /* yok say */
+      }
+    },
+    [recordScore, online, user?.name]
+  );
 
   if (active && current) {
     return (
@@ -45,10 +92,10 @@ export default function GamesScreen({ navigation }: TabScreenProps<"Games">) {
               {current.name}
             </Text>
             <Text style={type.tiny}>
-              En iyi: {bestScore(current.id) || 0} · çevrimdışı
+              En iyi: {bestScore(current.id) || 0} · çevrimdışı çalışır
             </Text>
           </View>
-          <Pill label="OFFLINE" tone="green" icon="wifiOff" />
+          <Pill label={online ? "SKOR AKTİF" : "OFFLINE"} tone={online ? "blue" : "green"} icon="wifiOff" />
         </View>
         <WebView
           originWhitelist={["*"]}
@@ -58,17 +105,8 @@ export default function GamesScreen({ navigation }: TabScreenProps<"Games">) {
           allowUniversalAccessFromFileURLs
           javaScriptEnabled
           domStorageEnabled
-          style={{ flex: 1, backgroundColor: "#060F1D" }}
-          onMessage={(e) => {
-            try {
-              const d = JSON.parse(e.nativeEvent.data);
-              if (d?.type === "mec-score" && typeof d.score === "number") {
-                recordScore(current.id, Math.round(d.score));
-              }
-            } catch {
-              /* yok say */
-            }
-          }}
+          style={{ flex: 1, backgroundColor: colors.bg }}
+          onMessage={(e) => onMessage(e.nativeEvent.data)}
         />
       </View>
     );
@@ -78,17 +116,17 @@ export default function GamesScreen({ navigation }: TabScreenProps<"Games">) {
     <Screen>
       <Text style={type.eyebrow}>Offline oyun merkezi</Text>
       <Text style={[type.h1, { marginTop: 8 }]}>
-        Metroda da{"\n"}
-        <Text style={{ color: colors.blueSoft }}>çalışır.</Text>
+        Dört oyun,{"\n"}
+        <Text style={{ color: colors.blueSoft }}>tek merkez.</Text>
       </Text>
       <Text style={[type.body, { marginTop: 12 }]}>
-        10 mini oyun uygulamayla birlikte gelir, yerel olarak çalışır. İnternet gerekmez;
-        yüksek skorlar cihazında saklanır.
+        MEC Blast, MEC Words, Catoku ve Startup 2048 uygulamayla birlikte gelir. İnternet gerekmez;
+        her oyun ilerlemeni otomatik kaydeder. Bağlantı gelince skorlar haftalık sıralamaya işlenir.
       </Text>
 
       <View style={styles.statusRow}>
         <Pill label="İnternet gerekmez" tone="green" icon="wifiOff" />
-        <Pill label="10 oyun" tone="blue" icon="gamepad" />
+        <Pill label="4 oyun" tone="blue" icon="gamepad" />
         <Pill label={`${played} oynandı`} />
       </View>
 
@@ -106,7 +144,7 @@ export default function GamesScreen({ navigation }: TabScreenProps<"Games">) {
               accessibilityLabel={g.name}
             >
               <Card padded={false} style={{ overflow: "hidden" }}>
-                <View style={[styles.top, { backgroundColor: `${g.accent}22` }]}>
+                <View style={[styles.top, { backgroundColor: `${g.accent}1A` }]}>
                   <Text style={styles.num}>{String(i + 1).padStart(2, "0")}</Text>
                   <View style={[styles.iconWrap, { borderColor: `${g.accent}55` }]}>
                     <Icon name="play" size={15} color={g.accent} />
@@ -130,10 +168,35 @@ export default function GamesScreen({ navigation }: TabScreenProps<"Games">) {
         })}
       </View>
 
+      <SectionHead eyebrow="Kampüs" title="Haftanın şampiyonları" style={{ marginTop: space.xl }} />
+      <Card>
+        {board.length === 0 ? (
+          <Text style={[type.small, { paddingVertical: 6 }]}>
+            {online
+              ? "Bu hafta henüz skor yok — ilk sen ol."
+              : "Çevrimdışısın. Bağlantı gelince sıralama yüklenir."}
+          </Text>
+        ) : (
+          <View style={{ gap: 8 }}>
+            {board.map((row) => (
+              <View key={`${row.rank}-${row.name}`} style={styles.boardRow}>
+                <Text style={styles.boardRank}>{row.rank}</Text>
+                <Text style={[type.small, { flex: 1, color: colors.textSoft }]} numberOfLines={1}>
+                  {row.name}
+                  {row.badge ? <Text style={{ color: colors.blueSoft }}>  ★</Text> : null}
+                </Text>
+                <Text style={styles.boardScore}>{row.score.toLocaleString("tr-TR")}</Text>
+              </View>
+            ))}
+            {week ? <Text style={[type.tiny, { marginTop: 4 }]}>Hafta {week}</Text> : null}
+          </View>
+        )}
+      </Card>
+
       <View style={styles.note}>
         <Icon name="wifiOff" size={15} color={colors.green} />
         <Text style={[type.tiny, { flex: 1 }]}>
-          Oyunlar HTML5 Canvas ile yazıldı ve uygulama paketine gömüldü. Uçak modunda da açılır.
+          Oyunlar HTML5 olarak yazıldı ve uygulama paketine gömüldü. Uçak modunda da açılır.
         </Text>
       </View>
     </Screen>
@@ -152,7 +215,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(4,7,15,0.35)",
+    backgroundColor: "rgba(8,18,38,0.35)",
   },
   meta: { flexDirection: "row", justifyContent: "space-between", marginTop: 5 },
   note: {
@@ -166,6 +229,9 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     backgroundColor: "rgba(255,255,255,0.02)",
   },
+  boardRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  boardRank: { fontFamily: fonts.display, fontSize: 12, color: colors.muted, width: 18 },
+  boardScore: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.blueSoft },
   playerBar: {
     flexDirection: "row",
     alignItems: "center",
