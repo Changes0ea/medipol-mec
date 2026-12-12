@@ -48,8 +48,11 @@ export default function PrivateScreen({ navigation }: RootScreenProps<"Private">
           </View>
         </View>
         <View style={styles.visual}>
-          <Image source={require("../../assets/images/mec-private-story.jpg")} style={styles.story} resizeMode="cover" />
+          <Image source={require("../../assets/images/brand-hero.jpg")} style={styles.story} resizeMode="cover" />
           <LinearGradient colors={["transparent", "rgba(4,7,15,0.9)"]} style={StyleSheet.absoluteFill} />
+          <View style={styles.privateBadge}>
+            <Text style={styles.privateBadgeText}>MEC PRIVATE</Text>
+          </View>
           <View style={styles.logoBadge}>
             <Image source={require("../../assets/images/mec-private-logo.jpg")} style={{ width: "100%", height: "100%" }} resizeMode="cover" />
           </View>
@@ -189,6 +192,23 @@ export default function PrivateScreen({ navigation }: RootScreenProps<"Private">
 }
 
 const styles = StyleSheet.create({
+  privateBadge: {
+    position: "absolute",
+    top: 12,
+    left: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: "rgba(226,232,240,0.35)",
+    backgroundColor: "rgba(8,18,38,0.72)",
+  },
+  privateBadgeText: {
+    fontFamily: fonts.bodySemi,
+    fontSize: 9,
+    letterSpacing: 1.6,
+    color: "#E2E8F0",
+  },
   hero: { gap: 18 },
   visual: {
     height: 230,

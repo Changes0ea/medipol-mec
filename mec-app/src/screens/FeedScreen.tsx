@@ -77,10 +77,10 @@ export default function FeedScreen({ navigation }: TabScreenProps<"Feed">) {
           </Text>
           <View style={styles.clevelActions}>
             <Button
-              label="C-LEVEL'27 bekleme listesi"
+              label="C-LEVEL arşivi"
               size="sm"
               icon="arrow"
-              onPress={() => navigation.navigate("EventDetail", { slug: "c-level-27" })}
+              onPress={() => navigation.navigate("EventDetail", { slug: "c-level-26" })}
             />
             <Button
               label="Notları oku"

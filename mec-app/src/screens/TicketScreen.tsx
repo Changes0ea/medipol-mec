@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Alert, Share, StyleSheet, Text, View } from "react-native";
+import { Alert, Linking, Share, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Clipboard from "expo-clipboard";
 import { colors, fonts, radius, space, type } from "../theme";
@@ -7,6 +7,7 @@ import { Button, Icon, Pill, PseudoQR } from "../components/ui";
 import { Screen } from "../components/Screen";
 import { dateLong, timeShort } from "../lib/format";
 import { useApp } from "../context/AppContext";
+import { api } from "../lib/api";
 import type { RootScreenProps } from "../navigation/types";
 
 export default function TicketScreen({ route, navigation }: RootScreenProps<"Ticket">) {
@@ -46,6 +47,33 @@ export default function TicketScreen({ route, navigation }: RootScreenProps<"Tic
               setCancelling(false);
             }
           },
+        },
+      ]
+    );
+  };
+
+  const onAddToCalendar = async () => {
+    try {
+      await Linking.openURL(api.calendarUrl(app.code));
+    } catch {
+      Alert.alert("Takvim açılamadı", "Bağlantıyı tarayıcıdan açmayı dene.");
+    }
+  };
+
+  const onAddToWallet = async () => {
+    const status = await api.walletStatus(app.code);
+    if (status.ok) {
+      await Linking.openURL(api.walletUrl(app.code)).catch(() => undefined);
+      return;
+    }
+    Alert.alert(
+      "Apple Cüzdan sertifikası aktif ediliyor",
+      "Biletini şimdilik yüksek kaliteli bilet kartı (PNG) olarak galerine kaydedebilirsin. Sertifika tanımlandığında cüzdan butonu otomatik çalışır.",
+      [
+        { text: "Vazgeç", style: "cancel" },
+        {
+          text: "Bilet kartını indir",
+          onPress: () => Linking.openURL(api.passImageUrl(app.code)).catch(() => undefined),
         },
       ]
     );
@@ -119,6 +147,22 @@ export default function TicketScreen({ route, navigation }: RootScreenProps<"Tic
           }
         />
         <Button label="İptal et" variant="danger" size="sm" loading={cancelling} onPress={onCancel} />
+      </View>
+
+      <View style={{ flexDirection: "row", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
+        <Button
+          label="Takvime Ekle"
+          size="sm"
+          icon="calendar"
+          onPress={onAddToCalendar}
+        />
+        <Button
+          label="Apple Wallet'a Ekle"
+          size="sm"
+          variant="ghost"
+          icon="wallet"
+          onPress={onAddToWallet}
+        />
       </View>
 
       <View style={styles.noteCard}>

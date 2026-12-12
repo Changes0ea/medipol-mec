@@ -155,25 +155,6 @@ export const EVENTS: MecEvent[] = [
     price: "Ücretsiz",
     cover: null,
   },
-  {
-    id: "evt-007",
-    slug: "c-level-27",
-    title: "MEC Talks C-LEVEL'27",
-    category: "Zirve",
-    date: "2027-12-02T10:00:00+03:00",
-    endDate: "2027-12-02T16:00:00+03:00",
-    location: "Güney Kampüs · Kongre Merkezi",
-    city: "Beykoz, İstanbul",
-    description:
-      "Yılın imza etkinliği geri dönüyor. Yeni dönemin C-level konuşmacıları, marka stantları ve kariyer görüşmeleriyle Türkiye'nin iş dünyasını kampüse taşıyoruz. Kontenjanlar açıldığında ilk sen haberdar ol.",
-    speakers: ["Açıklanacak"],
-    seats: 800,
-    filled: 0,
-    price: "Ücretsiz",
-    featured: true,
-    saveTheDate: true,
-    cover: IMG.brand01,
-  },
 ];
 
 export const POSTS: MecPost[] = [
@@ -312,6 +293,24 @@ export const GAMES: MecGame[] = [
     playable: true,
     accent: "#60A5FA",
     minutes: 5,
+  },
+  {
+    id: "petdoku",
+    name: "Petdoku",
+    genre: "Mantık",
+    desc: "Her satır, sütun ve renkli bölgede tek pati. Komşuya temas yok; 3 can, ipucu, 60 bölüm.",
+    playable: true,
+    accent: "#5AC8FA",
+    minutes: 5,
+  },
+  {
+    id: "mec_scrabble",
+    name: "MEC Scrabble",
+    genre: "Kelime",
+    desc: "15×15 Türkçe tahtada kelime kur; MEC Bot'a (Kolay/Orta/Uzman) karşı kapış.",
+    playable: true,
+    accent: "#FBBF24",
+    minutes: 8,
   },
   {
     id: "startup_2048",

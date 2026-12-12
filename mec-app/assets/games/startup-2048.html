@@ -341,7 +341,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 <script>
 (function () {
-  var GAME = "startup_2048";
   var SAVE = "mec.2048.save.v1";
   var last = -1;
   function post() {
@@ -349,10 +348,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       var raw = localStorage.getItem(SAVE);
       if (!raw) return;
       var data = JSON.parse(raw);
-      var score = Math.max(0, Math.floor(Number(data && data.score) || 0));
+      var score = Math.max(0, Math.floor(Number(data && (data.score || data.youScore)) || 0));
       if (score === last) return;
       last = score;
-      var payload = JSON.stringify({ type: "mec-score", id: GAME, score: score });
+      var payload = JSON.stringify({ type: "mec-score", id: "startup_2048", score: score });
       if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
         window.ReactNativeWebView.postMessage(payload);
       }

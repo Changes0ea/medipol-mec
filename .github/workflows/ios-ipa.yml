@@ -144,12 +144,19 @@ jobs:
       - name: GitHub Release'e ekle
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.4
-          name: Medipol MEC v1.3.4 (imzasız IPA)
+          tag_name: v1.3.5
+          name: Medipol MEC v1.3.5 (imzasız IPA)
           body: |
             Sideloadly ile telefona kurulabilecek imzasız IPA (Apple Developer hesabı gerekmez).
 
-            Bu yapı (build 8) şunları içerir:
+            Bu yapı (build 9) şunları içerir:
+            - Petdoku ve MEC Scrabble (MEC Bot: Kolay/Orta/Uzman) offline oyunları
+            - Bilet ekranında "Takvime Ekle" (.ics, 1 gün + 2 saat hatırlatıcı)
+            - "Apple Wallet'a Ekle" (sertifika yoksa PNG bilet kartı indirme)
+            - MEC Private ekranındaki yanlış marka görseli düzeltildi
+            - Tanıtım/doğum günü pop-up'ları açılış animasyonundan 1.5 sn sonra
+            - C-Level'27 hatalı kaydı kaldırıldı, C-Level'25/26 arşivi korundu
+            - Web içeriği tek kaynak: /api/content/site
             - Tanıtım turu ve doğum günü kartı artık TÜM ekranlarda açılır
             - Doğum günü kartı: 12 Aralık — Malik Hacıoğlu
             - Yeni offline oyun merkezi: MEC Blast, MEC Words, Catoku, Startup 2048

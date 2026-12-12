@@ -21,6 +21,8 @@ const SOURCES: Record<string, any> = {
   mec_words: require("../../assets/games/mec-words.html"),
   catoku: require("../../assets/games/catoku.html"),
   startup_2048: require("../../assets/games/startup-2048.html"),
+  petdoku: require("../../assets/games/petdoku.html"),
+  mec_scrabble: require("../../assets/games/mec-scrabble.html"),
 };
 
 type BoardRow = { rank: number; name: string; score: number; badge?: string | null };
@@ -116,7 +118,7 @@ export default function GamesScreen({ navigation }: TabScreenProps<"Games">) {
     <Screen>
       <Text style={type.eyebrow}>Offline oyun merkezi</Text>
       <Text style={[type.h1, { marginTop: 8 }]}>
-        Dört oyun,{"\n"}
+        Altı oyun,{"\n"}
         <Text style={{ color: colors.blueSoft }}>tek merkez.</Text>
       </Text>
       <Text style={[type.body, { marginTop: 12 }]}>
@@ -126,7 +128,7 @@ export default function GamesScreen({ navigation }: TabScreenProps<"Games">) {
 
       <View style={styles.statusRow}>
         <Pill label="İnternet gerekmez" tone="green" icon="wifiOff" />
-        <Pill label="4 oyun" tone="blue" icon="gamepad" />
+        <Pill label="6 oyun" tone="blue" icon="gamepad" />
         <Pill label={`${played} oynandı`} />
       </View>
 

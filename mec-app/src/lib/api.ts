@@ -563,6 +563,50 @@ export const api = {
     return p?.data ?? p;
   },
 
+  /* ------------------------------------------------------- bilet takvim/cüzdan */
+
+  /** Mutlak .ics adresi (tarayıcı/Safari ile açılıp takvime eklenir). */
+  calendarUrl: (code: string): string => {
+    const base = (typeof baseOverride === "string" ? baseOverride : API_BASE).replace(/\/$/, "");
+    return `${base}/api/tickets/${encodeURIComponent(code.toUpperCase())}/calendar.ics`;
+  },
+
+  /** Apple Wallet .pkpass adresi (sertifika yoksa 409 döner). */
+  walletUrl: (code: string): string => {
+    const base = (typeof baseOverride === "string" ? baseOverride : API_BASE).replace(/\/$/, "");
+    return `${base}/api/tickets/${encodeURIComponent(code.toUpperCase())}/apple-wallet`;
+  },
+
+  /** Sertifika yokken indirilecek yüksek kaliteli bilet kartı. */
+  passImageUrl: (code: string): string => {
+    const base = (typeof baseOverride === "string" ? baseOverride : API_BASE).replace(/\/$/, "");
+    return `${base}/api/tickets/${encodeURIComponent(code.toUpperCase())}/pass.png`;
+  },
+
+  /** Apple Wallet paketinin durumunu öğren (hata gövdesini yutar). */
+  walletStatus: async (code: string): Promise<{ ok: boolean; fallback?: string; png?: string }> => {
+    try {
+      const res = await fetch(`${(typeof baseOverride === "string" ? baseOverride : API_BASE).replace(/\/$/, "")}/api/tickets/${encodeURIComponent(code.toUpperCase())}/apple-wallet`, {
+        method: "GET",
+      });
+      if (res.ok) return { ok: true };
+      const body: any = await res.json().catch(() => ({}));
+      return {
+        ok: false,
+        fallback: body?.error?.details?.fallback,
+        png: body?.error?.details?.png_endpoint,
+      };
+    } catch {
+      return { ok: false };
+    }
+  },
+
+  /** Web'in birincil kaynak içeriği (etkinlik, blog, ekip, sponsor, duyuru). */
+  siteContent: async (): Promise<any> => {
+    const p2: any = await request("/api/content/site", { auth: false });
+    return p2?.data ?? p2;
+  },
+
   /* ------------------------------------------------------------ uygulama ana */
 
   /** Canlı ana ekran: karşılama, geri sayım, bilet, reels, oyun, doğum günü. */

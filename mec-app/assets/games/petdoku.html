@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081226">
+<title>Petdoku — Mantık Bulmacası · Medipol MEC</title>
+<style>
+:root{--navy:#081226;--panel:#0F1E3A;--line:rgba(255,255,255,.08);--silver:#E2E8F0;--muted:#94A3B8;--ice:#38BDF8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:var(--navy);color:var(--silver);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom));user-select:none;overscroll-behavior:none}
+header{width:100%;max-width:520px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.04em;font-size:.76rem}
+.brand i{width:28px;height:28px;border-radius:7px;background:#38BDF8;display:block}
+.brand b{color:var(--ice)}
+h1{font-size:.92rem;margin:0;font-weight:600}
+.stats{width:100%;max-width:520px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:8px}
+.stat{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 8px}
+.stat span{display:block;font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.stat b{font-size:.95rem;color:#fff;font-variant-numeric:tabular-nums}
+#hearts{color:#FF8FA3}
+.board-wrap{position:relative;width:min(96vw,520px)}
+#board{display:grid;gap:2px;background:#0b1730;border:1px solid var(--line);border-radius:14px;padding:5px;touch-action:manipulation}
+.cell{position:relative;aspect-ratio:1;border-radius:5px;display:grid;place-items:center;font-size:1.1rem;line-height:1;border:1px solid rgba(255,255,255,.06);transition:background .1s,box-shadow .1s}
+.cell.mark{color:rgba(226,232,240,.55);font-weight:700;font-size:.85rem}
+.cell.pet{background:#081226;box-shadow:inset 0 0 0 2px var(--ice)}
+.cell.invalid{box-shadow:inset 0 0 0 2px #FF6B81}
+.cell.bad{background:rgba(255,107,129,.18)}
+.cell.hinted{box-shadow:inset 0 0 0 2px #46E0A8}
+.cell.locked{cursor:default}
+.legend{width:100%;max-width:520px;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.legend span{font-size:.62rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.bar{width:min(96vw,520px);display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.16);font-weight:600;font-size:.8rem;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--ice);border-color:var(--ice);color:#04121f}
+.btn:disabled{opacity:.4;pointer-events:none}
+.hint{font-size:.7rem;color:var(--muted);text-align:center;max-width:520px;margin-top:8px;line-height:1.55}
+.pets{width:100%;max-width:520px;display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pet-chip{font-size:.62rem;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--muted)}
+.pet-chip.on{border-color:rgba(56,189,248,.45);color:var(--ice);background:rgba(56,189,248,.08)}
+.overlay{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(4,10,22,.85);backdrop-filter:blur(6px)}
+.overlay[hidden]{display:none}
+.sheet{width:min(360px,100%);background:var(--panel);border:1px solid rgba(56,189,248,.28);border-radius:18px;padding:22px;text-align:center}
+.sheet h2{font-size:1.25rem;margin:0 0 6px}
+.sheet p{color:var(--muted);font-size:.84rem;margin:0 0 14px}
+.sheet .big{font-size:1.6rem;color:var(--ice);font-weight:700;margin:6px 0 12px}
+.sheet .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.toast-fixed{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:90;background:#0F1E3A;border:1px solid rgba(56,189,248,.3);color:#fff;padding:9px 15px;border-radius:10px;font-size:.78rem;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast-fixed.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><i></i>MEDIPOL <b>MEC</b></div>
+  <h1>Petdoku</h1>
+</header>
+
+<div class="stats">
+  <div class="stat"><span>Bölüm</span><b id="levelNo">1</b></div>
+  <div class="stat"><span>Can</span><b id="hearts">♥♥♥</b></div>
+  <div class="stat"><span>Puan</span><b id="score">0</b></div>
+  <div class="stat"><span>İpucu</span><b id="hints">0</b></div>
+</div>
+
+<div class="board-wrap"><div id="board" aria-label="Petdoku tahtası"></div></div>
+
+<div class="legend">
+  <span>Tek dokun: ✕ işaretle</span>
+  <span>Çift dokun / basılı tut: 🐾 yerleştir</span>
+  <span>Her satır · sütun · renk: 1 pati</span>
+  <span>Pati komşusuna temas etmez</span>
+</div>
+
+<div class="pets" id="pets"></div>
+
+<div class="bar">
+  <button class="btn" id="autoBtn" type="button" aria-pressed="true">Otomatik ✕: açık</button>
+  <button class="btn" id="hintBtn" type="button">İpucu</button>
+  <button class="btn" id="prev" type="button">◀</button>
+  <button class="btn" id="next" type="button">▶</button>
+  <button class="btn primary" id="reset" type="button">Baştan</button>
+</div>
+<p class="hint">Kurallar: her <b>renkli bölgede</b>, her <b>satırda</b> ve her <b>sütunda</b> tam olarak bir pati olur; patiler yatay, dikey veya çapraz komşu olamaz. Yanlış yerleşim 1 can götürür. İlerleme otomatik kaydedilir.</p>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet">
+    <h2 id="ovTitle">Bölüm tamam!</h2>
+    <p id="ovText">Tüm patiler doğru yerleşti.</p>
+    <div class="big" id="ovScore">0</div>
+    <div class="row">
+      <button class="btn primary" id="ovNext" type="button">Sonraki bölüm</button>
+      <button class="btn" id="ovRetry" type="button">Tekrar</button>
+    </div>
+  </div>
+</div>
+<div class="toast-fixed" id="toast"></div>
+
+
+<script>
+(function(){
+  "use strict";
+  var SAVE = "mec.petdoku.save.v1";
+  var BEST = "mec.game.petdoku.best";
+  var TOTAL_LEVELS = 60;
+  var PET_EMOJI = ["🐶","🐱","🐰","🐼","🦊","🐨","🐯","🐷","🐸","🐵","🐔","🦄","🐧","🐢","🐙","🦉"];
+  var PET_NAMES = ["Köpüş","Mırmır","Pamuk","Bambu","Zeytin","Koala","Kaplan","Domuzcuk","Kurbağa","Maymun","Civciv","Unicorn","Pengu","Kaplumba","Ahtapot","Baykuş"];
+
+  var palettes = [
+    "#1d4f7c","#2a6f97","#3b8ea5","#4d9fb5","#5fa8c4","#6fb3cf","#7dbdd9","#8fc7e0","#a3d1e8",
+    "#2b5d8c","#37718e","#447f9b","#518ca8","#5e99b5","#6ba6c2","#78b3cf","#85c0dc","#92cde9"
+  ];
+
+  var el = function(id){ return document.getElementById(id); };
+  var boardEl = el("board");
+  var overlay = el("overlay");
+  var toastEl = el("toast");
+
+  var state = {
+    level: 0,
+    score: 0,
+    hints: 0,
+    hearts: 3,
+    mark: [],        // 0 boş, 1 X, 2 pati
+    auto: true,
+    solved: [],
+    unlocked: 1,
+    levelScore: 0
+  };
+
+  var puzzle = null;
+
+  /* ------------------------------------------------------------- üretim */
+  function mulberry32(a){
+    return function(){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function sizeFor(level){
+    if (level < 10) return 6;
+    if (level < 25) return 7;
+    if (level < 45) return 8;
+    return 9;
+  }
+
+  // N-queens çözümü: satır/sütun tekilliği + çapraz yasak (komşuluk dahil).
+  function queens(n, rnd){
+    var cols = new Array(n).fill(-1);
+    function ok(row, col){
+      for (var r = 0; r < row; r++){
+        var c = cols[r];
+        if (c === col || Math.abs(c - col) === row - r) return false;
+      }
+      return true;
+    }
+    function solve(row){
+      if (row === n) return true;
+      var order = [];
+      for (var c = 0; c < n; c++) order.push(c);
+      for (var i = order.length - 1; i > 0; i--){
+        var j = Math.floor(rnd() * (i + 1));
+        var t = order[i]; order[i] = order[j]; order[j] = t;
+      }
+      for (var k = 0; k < n; k++){
+        var col = order[k];
+        if (ok(row, col)){
+          cols[row] = col;
+          if (solve(row + 1)) return true;
+          cols[row] = -1;
+        }
+      }
+      return false;
+    }
+    return solve(0) ? cols.slice() : null;
+  }
+
+  // Bölgeler: her çözüm hücresinden çok kaynaklı BFS, her bölge n hücre.
+  function regions(n, cols, rnd){
+    var reg = new Array(n * n).fill(-1);
+    var sizes = new Array(n).fill(0);
+    var frontier = [];
+    for (var r = 0; r < n; r++){
+      var c = cols[r];
+      reg[r * n + c] = r;
+      sizes[r] = 1;
+      frontier.push([r, c, r]);
+    }
+    var guard = 0;
+    while (frontier.length && guard < n * n * 40){
+      guard++;
+      var idx = Math.floor(rnd() * frontier.length);
+      var item = frontier.splice(idx, 1)[0];
+      var rr = item[0], cc = item[1], owner = item[2];
+      if (sizes[owner] >= n) continue;
+      var neighbours = [[rr-1,cc],[rr+1,cc],[rr,cc-1],[rr,cc+1]];
+      for (var k = neighbours.length - 1; k > 0; k--){
+        var m = Math.floor(rnd() * (k + 1));
+        var tmp = neighbours[k]; neighbours[k] = neighbours[m]; neighbours[m] = tmp;
+      }
+      var placed = false;
+      for (var j = 0; j < neighbours.length; j++){
+        var nr = neighbours[j][0], nc = neighbours[j][1];
+        if (nr < 0 || nc < 0 || nr >= n || nc >= n) continue;
+        if (reg[nr * n + nc] !== -1) continue;
+        reg[nr * n + nc] = owner;
+        sizes[owner]++;
+        frontier.push([nr, nc, owner]);
+        placed = true;
+        break;
+      }
+      if (!placed) continue;
+      if (sizes[owner] < n) frontier.push([rr, cc, owner]);
+    }
+    // kalan hücreleri en küçük bölgeye ver
+    for (var i = 0; i < n * n; i++){
+      if (reg[i] !== -1) continue;
+      var bestOwner = 0;
+      for (var o = 1; o < n; o++) if (sizes[o] < sizes[bestOwner]) bestOwner = o;
+      reg[i] = bestOwner;
+      sizes[bestOwner]++;
+    }
+    return reg;
+  }
+
+  // Çözüm sayısını say (2'de dur). Tekillik kontrolü.
+  function countSolutions(n, reg, cap){
+    var colUsed = 0;
+    var rowPlace = new Array(n).fill(-1);
+    var regUsed = 0;
+    var solutions = 0;
+
+    function walk(row){
+      if (solutions >= cap) return;
+      if (row === n){ solutions++; return; }
+      for (var c = 0; c < n; c++){
+        var bit = 1 << c;
+        if (colUsed & bit) continue;
+        var owner = reg[row * n + c];
+        var rbit = 1 << owner;
+        if (regUsed & rbit) continue;
+        if (row > 0){
+          var pc = rowPlace[row - 1];
+          if (pc === c || pc === c - 1 || pc === c + 1) continue;
+        }
+        colUsed |= bit; regUsed |= rbit; rowPlace[row] = c;
+        walk(row + 1);
+        colUsed &= ~bit; regUsed &= ~rbit; rowPlace[row] = -1;
+        if (solutions >= cap) return;
+      }
+    }
+    walk(0);
+    return solutions;
+  }
+
+  function build(level){
+    var n = sizeFor(level);
+    var rnd = mulberry32(level * 7919 + 13);
+    var cols = null, reg = null;
+    for (var attempt = 0; attempt < 40; attempt++){
+      cols = queens(n, rnd);
+      if (!cols) continue;
+      reg = regions(n, cols, rnd);
+      // her bölge tam n hücre olmalı
+      var counts = new Array(n).fill(0);
+      for (var i = 0; i < n * n; i++) counts[reg[i]]++;
+      var ok = counts.every(function(v){ return v === n; });
+      if (!ok) continue;
+      if (countSolutions(n, reg, 2) === 1) break;
+    }
+    return { n: n, cols: cols, reg: reg };
+  }
+
+  /* ------------------------------------------------------------- kayıt */
+  function readJSON(key, fb){ try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fb : v; } catch(e){ return fb; } }
+  function writeJSON(key, v){ try { localStorage.setItem(key, JSON.stringify(v)); } catch(e){} }
+
+  function save(){
+    writeJSON(SAVE, {
+      level: state.level, score: state.score, hints: state.hints, hearts: state.hearts,
+      mark: state.mark, auto: state.auto, unlocked: state.unlocked, solved: state.solved
+    });
+    if (window.MECGames) window.MECGames.setBest("petdoku", state.score);
+  }
+
+  /* ------------------------------------------------------------- çizim */
+  function paint(){
+    var n = puzzle.n;
+    boardEl.style.gridTemplateColumns = "repeat(" + n + ",1fr)";
+    boardEl.innerHTML = "";
+    for (var i = 0; i < n * n; i++){
+      var d = document.createElement("div");
+      var owner = puzzle.reg[i];
+      d.className = "cell";
+      d.style.background = shade(palettes[owner % palettes.length], owner);
+      d.dataset.i = String(i);
+      if (state.mark[i] === 1){ d.textContent = "✕"; d.classList.add("mark"); }
+      if (state.mark[i] === 2){ d.textContent = PET_EMOJI[state.unlocked % PET_EMOJI.length]; d.classList.add("pet"); }
+      d.addEventListener("pointerdown", onPointerDown);
+      d.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+      boardEl.appendChild(d);
+    }
+    el("levelNo").textContent = String(state.level + 1);
+    el("hearts").textContent = "♥".repeat(state.hearts) + "♡".repeat(Math.max(0, 3 - state.hearts));
+    el("score").textContent = state.score.toLocaleString("tr-TR");
+    el("hints").textContent = String(state.hints);
+    el("autoBtn").textContent = "Otomatik ✕: " + (state.auto ? "açık" : "kapalı");
+    el("autoBtn").setAttribute("aria-pressed", String(state.auto));
+    paintPets();
+  }
+
+  function shade(hex, seed){
+    // bölge ayırt edilebilirliği için hafif ton farkı
+    var num = parseInt(hex.slice(1), 16);
+    var r = (num >> 16) & 255, g = (num >> 8) & 255, b = num & 255;
+    var k = 0.82 + ((seed * 37) % 30) / 100;
+    r = Math.min(255, Math.round(r * k));
+    g = Math.min(255, Math.round(g * k));
+    b = Math.min(255, Math.round(b * k));
+    return "rgb(" + r + "," + g + "," + b + ")";
+  }
+
+  function paintPets(){
+    var box = el("pets");
+    box.innerHTML = "";
+    for (var i = 0; i < Math.min(6, PET_EMOJI.length); i++){
+      var unlocked = state.solved.length > i * 3;
+      var chip = document.createElement("span");
+      chip.className = "pet-chip" + (unlocked ? " on" : "");
+      chip.textContent = unlocked ? PET_EMOJI[i] + " " + PET_NAMES[i] : "🔒 " + PET_NAMES[i];
+      box.appendChild(chip);
+    }
+  }
+
+  /* ------------------------------------------------------------- kontrol */
+  var lastTap = { i: -1, t: 0 };
+  var pressTimer = null;
+
+  function onPointerDown(e){
+    var cell = e.currentTarget;
+    var i = Number(cell.dataset.i);
+    var now = Date.now();
+
+    pressTimer = setTimeout(function(){ place(i); }, 420);
+
+    cell.addEventListener("pointerup", function up(){
+      clearTimeout(pressTimer);
+      cell.removeEventListener("pointerup", up);
+      if (now - lastTap.t < 320 && lastTap.i === i){
+        lastTap = { i: -1, t: 0 };
+        place(i);
+        return;
+      }
+      lastTap = { i: i, t: now };
+      setTimeout(function(){
+        if (lastTap.i === i && Date.now() - lastTap.t >= 320) mark(i);
+      }, 340);
+    }, { once: true });
+  }
+
+  function mark(i){
+    if (state.mark[i] === 2) return;
+    state.mark[i] = state.mark[i] === 1 ? 0 : 1;
+    paint(); save();
+  }
+
+  function place(i){
+    if (state.mark[i] === 2){ state.mark[i] = 0; paint(); save(); return; }
+    var n = puzzle.n;
+    var row = Math.floor(i / n), col = i % n;
+    var correct = puzzle.cols[row] === col;
+
+    if (!correct){
+      state.hearts--;
+      state.mark[i] = 2;
+      paint();
+      var cell = boardEl.children[i];
+      if (cell) { cell.classList.add("bad"); setTimeout(function(){ cell.classList.remove("bad"); }, 500); }
+      toast("Yanlış yerleşim — 1 can gitti.");
+      save();
+      if (state.hearts <= 0) fail();
+      return;
+    }
+
+    state.mark[i] = 2;
+    if (state.auto) autoMark(row, col);
+    paint(); save();
+    checkSolved();
+  }
+
+  function autoMark(row, col){
+    var n = puzzle.n;
+    for (var c = 0; c < n; c++) if (state.mark[row * n + c] !== 2) state.mark[row * n + c] = 1;
+    for (var r = 0; r < n; r++) if (state.mark[r * n + col] !== 2) state.mark[r * n + col] = 1;
+    var owner = puzzle.reg[row * n + col];
+    for (var i = 0; i < n * n; i++){
+      if (puzzle.reg[i] === owner && state.mark[i] !== 2) state.mark[i] = 1;
+    }
+    for (var dr = -1; dr <= 1; dr++){
+      for (var dc = -1; dc <= 1; dc++){
+        var rr = row + dr, cc = col + dc;
+        if (rr < 0 || cc < 0 || rr >= n || cc >= n) continue;
+        var idx = rr * n + cc;
+        if (state.mark[idx] !== 2) state.mark[idx] = 1;
+      }
+    }
+  }
+
+  function checkSolved(){
+    var n = puzzle.n;
+    var pets = 0;
+    for (var i = 0; i < n * n; i++) if (state.mark[i] === 2) pets++;
+    if (pets < n) return;
+
+    // doğrulama: satır/sütun/bölge tekilliği ve komşuluk zaten place() ile korunuyor
+    var gained = 40 + n * 12 + state.hearts * 15;
+    state.score += gained;
+    state.levelScore = gained;
+    if (state.solved.indexOf(state.level) === -1) state.solved.push(state.level);
+    state.unlocked = Math.max(state.unlocked, 1 + Math.floor(state.solved.length / 3));
+    save();
+    paint();
+    if (window.MECGames) window.MECGames.submit("petdoku", state.score, { level: state.level + 1 });
+
+    el("ovTitle").textContent = "Bölüm " + (state.level + 1) + " tamam!";
+    el("ovText").textContent = "Puan: +" + gained + " · Yeni pati kilidi açılabilir.";
+    el("ovScore").textContent = state.score.toLocaleString("tr-TR") + " puan";
+    overlay.hidden = false;
+  }
+
+  function fail(){
+    var canRevive = state.hints >= 20;
+    el("ovTitle").textContent = "Canlar bitti";
+    el("ovText").textContent = canRevive
+      ? "20 ipucu puanı harcayarak bir can alabilirsin."
+      : "Bu bölümü baştan deneyebilirsin. İpuçları bölüm geçtikçe birikir.";
+    el("ovScore").textContent = state.score.toLocaleString("tr-TR") + " puan";
+    overlay.hidden = false;
+  }
+
+  /* ------------------------------------------------------------- ipucu */
+  function hint(){
+    var n = puzzle.n;
+    for (var r = 0; r < n; r++){
+      var col = puzzle.cols[r];
+      var i = r * n + col;
+      if (state.mark[i] !== 2){
+        state.hints = Math.max(0, state.hints - 5);
+        state.mark[i] = 2;
+        if (state.auto) autoMark(r, col);
+        paint(); save();
+        toast("İpucu: satır " + (r + 1) + " · sütun " + (col + 1));
+        checkSolved();
+        return;
+      }
+    }
+    toast("Tahta zaten çözülmüş görünüyor.");
+  }
+
+  /* ------------------------------------------------------------- akış */
+  function loadLevel(index){
+    state.level = Math.max(0, Math.min(TOTAL_LEVELS - 1, index));
+    puzzle = build(state.level);
+    state.mark = new Array(puzzle.n * puzzle.n).fill(0);
+    state.hearts = 3;
+    overlay.hidden = true;
+    paint();
+    save();
+  }
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("on");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ toastEl.classList.remove("on"); }, 2000);
+  }
+
+  el("reset").addEventListener("click", function(){ loadLevel(state.level); });
+  el("hintBtn").addEventListener("click", hint);
+  el("prev").addEventListener("click", function(){ loadLevel(state.level - 1); });
+  el("next").addEventListener("click", function(){ loadLevel(state.level + 1); });
+  el("ovNext").addEventListener("click", function(){
+    state.hints += 10;
+    loadLevel(state.level + 1);
+  });
+  el("ovRetry").addEventListener("click", function(){
+    if (state.hearts <= 0 && state.hints >= 20){
+      state.hints -= 20;
+      state.hearts = 3;
+      state.mark = new Array(puzzle.n * puzzle.n).fill(0);
+      overlay.hidden = true;
+      paint(); save();
+      return;
+    }
+    loadLevel(state.level);
+  });
+  el("autoBtn").addEventListener("click", function(){
+    state.auto = !state.auto;
+    paint(); save();
+  });
+
+  /* ------------------------------------------------------------- başlangıç */
+  var saved = readJSON(SAVE, null);
+  if (saved){
+    state.level = Number(saved.level) || 0;
+    state.score = Number(saved.score) || 0;
+    state.hints = Number(saved.hints) || 0;
+    state.hearts = Number(saved.hearts) || 3;
+    state.auto = saved.auto !== false;
+    state.solved = Array.isArray(saved.solved) ? saved.solved : [];
+    state.unlocked = Number(saved.unlocked) || 1;
+    puzzle = build(state.level);
+    state.mark = Array.isArray(saved.mark) && saved.mark.length === puzzle.n * puzzle.n
+      ? saved.mark
+      : new Array(puzzle.n * puzzle.n).fill(0);
+    paint();
+  } else {
+    loadLevel(0);
+  }
+})();
+</script>
+
+<script>
+(function () {
+  var SAVE = "mec.petdoku.save.v1";
+  var last = -1;
+  function post() {
+    try {
+      var raw = localStorage.getItem(SAVE);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      var score = Math.max(0, Math.floor(Number(data && (data.score || data.youScore)) || 0));
+      if (score === last) return;
+      last = score;
+      var payload = JSON.stringify({ type: "mec-score", id: "petdoku", score: score });
+      if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
+        window.ReactNativeWebView.postMessage(payload);
+      }
+    } catch (e) {}
+  }
+  setInterval(post, 2500);
+  window.addEventListener("pagehide", post);
+  post();
+})();
+</script>
+</body>
+</html>
